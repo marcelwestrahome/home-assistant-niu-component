@@ -446,6 +446,11 @@ class NiuApiTest(unittest.TestCase):
         self.assertEqual(self.api.sn, "UNNAMED-SN")
         self.assertEqual(self.api.sensor_prefix, "Unnamed vehicle")
 
+    def test_track_thumbnail_accepts_nested_items(self) -> None:
+        track = {"distance": 100, "ridingtime": 20, "track_thumb": "ride.png"}
+        self.api.dataTrackInfo = {"data": {"items": [track]}}
+        self.assertEqual(self.api.getDataTrack("track_thumb"), "ride.png")
+
     def test_track_thumbnail_uses_latest_completed_track(self) -> None:
         """An in-progress track must not replace the last useful route image."""
         incomplete_track = {

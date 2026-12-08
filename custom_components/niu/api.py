@@ -494,9 +494,10 @@ class NiuApi:
 
     def getDataTrack(self, id_field):
         try:
-            track = self.dataTrackInfo["data"][0]
             if id_field == "track_thumb":
                 track = self._latest_completed_track(self.dataTrackInfo)
+            else:
+                track = self.dataTrackInfo["data"][0]
             value = track[id_field]
         except (IndexError, KeyError, TypeError):
             return None
