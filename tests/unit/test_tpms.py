@@ -21,9 +21,9 @@ class TpmsApiTest(unittest.TestCase):
     def setUp(self) -> None:
         install_homeassistant_stubs()
         clear_niu_modules()
-        api = importlib.import_module("custom_components.niu.api")
+        self.api_module = importlib.import_module("custom_components.niu.api")
         self.const = importlib.import_module("custom_components.niu.const")
-        self.api = api.NiuApi("u", "p", 0)
+        self.api = self.api_module.NiuApi("u", "p", 0)
         fixture = REPOSITORY_ROOT / "tests" / "fixtures" / "tpms_status_anonymized.json"
         self.api.dataTireGaugeStatus = json.loads(fixture.read_text(encoding="utf-8"))["payload"]
 
@@ -61,6 +61,16 @@ class TpmsApiTest(unittest.TestCase):
         self.api.updateTireGauge()
         self.assertEqual(calls, [self.const.TIRE_GAUGE_STATUS_API_URI])
         self.assertIs(self.api.dataTireGaugeStatus, payload)
+
+    def test_optional_tpms_api_error_does_not_break_the_integration(self) -> None:
+        """Vehicles without the accessory must retain their core NIU data."""
+        self.api.get_info = lambda path: (_ for _ in ()).throw(
+            self.api_module.NiuResponseError("TPMS accessory is not available", 40401)
+        )
+
+        self.api.updateTireGauge()
+
+        self.assertIsNone(self.api.dataTireGaugeStatus)
 
     def test_missing_or_empty_tpms_measurement_is_none(self) -> None:
         self.api.dataTireGaugeStatus = {"data": {"front": {"data": []}}}

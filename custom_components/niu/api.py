@@ -554,8 +554,15 @@ class NiuApi:
             return None
 
     def updateTireGauge(self):
-        """Refresh canonical TPMS measurements once per coordinator cycle."""
-        status = self.get_info(TIRE_GAUGE_STATUS_API_URI)
+        """Refresh optional TPMS measurements without affecting core vehicle data."""
+        try:
+            status = self.get_info(TIRE_GAUGE_STATUS_API_URI)
+        except NiuResponseError as err:
+            # TPMS is an optional accessory. NIU returns an API-level error for
+            # some vehicles without it; keep the main integration available.
+            _LOGGER.debug("NIU TPMS data is unavailable: %s", err)
+            self.dataTireGaugeStatus = None
+            return
         if status is not None:
             self.dataTireGaugeStatus = status
 
