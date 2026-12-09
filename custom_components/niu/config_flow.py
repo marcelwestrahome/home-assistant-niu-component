@@ -115,23 +115,27 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             vehicle_sn = user_input[CONF_VEHICLE]
-            try:
-                self._api.select_vehicle(self._vehicles, vehicle_sn)
-            except NiuVehicleNotFoundError:
-                errors["base"] = "invalid_scooter"
+            sensors = user_input[CONF_SENSORS]
+            if not sensors:
+                errors["base"] = "no_sensors"
             else:
-                await self.async_set_unique_id(str(self._api.sn))
-                self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=f"NIU – {self._api.sensor_prefix}",
-                    data={
-                        CONF_AUTH: {
-                            **self._credentials,
-                            CONF_SCOOTER_ID: self._api.scooter_id,
-                            CONF_SENSORS: user_input[CONF_SENSORS],
-                        }
-                    },
-                )
+                try:
+                    self._api.select_vehicle(self._vehicles, vehicle_sn)
+                except NiuVehicleNotFoundError:
+                    errors["base"] = "invalid_scooter"
+                else:
+                    await self.async_set_unique_id(str(self._api.sn))
+                    self._abort_if_unique_id_configured()
+                    return self.async_create_entry(
+                        title=f"NIU – {self._api.sensor_prefix}",
+                        data={
+                            CONF_AUTH: {
+                                **self._credentials,
+                                CONF_SCOOTER_ID: self._api.scooter_id,
+                                CONF_SENSORS: sensors,
+                            }
+                        },
+                    )
 
         options = [
             {

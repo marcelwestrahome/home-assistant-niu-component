@@ -7,6 +7,7 @@
             "cannot_connect": "Unable to connect to NIU. Please try again later.",
             "invalid_auth": "The email address or password is incorrect.",
             "invalid_scooter": "The selected vehicle is no longer available in the NIU account.",
+            "no_sensors": "Select at least one sensor.",
             "no_vehicles": "No vehicles were found in the NIU account.",
             "unknown": "NIU returned an unexpected response. Please try again later."
         },

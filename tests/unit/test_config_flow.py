@@ -110,6 +110,20 @@ class ConfigFlowTest(unittest.IsolatedAsyncioTestCase):
             },
         )
 
+    async def test_vehicle_step_rejects_an_empty_sensor_selection(self) -> None:
+        """The integration must not create an entry that cannot be set up."""
+        api = FakeApi()
+        with patch.object(self.flow_module.NiuApi, "from_hass", return_value=api):
+            await self.flow.async_step_user(self.credentials)
+            result = await self.flow.async_step_vehicle(
+                {self.const.CONF_VEHICLE: "SECOND-SN", self.const.CONF_SENSORS: []}
+            )
+
+        self.assertEqual(result["type"], "form")
+        self.assertEqual(result["step_id"], "vehicle")
+        self.assertEqual(result["errors"], {"base": "no_sensors"})
+        self.assertIsNone(api.sn)
+
     async def test_same_vehicle_cannot_be_configured_twice(self) -> None:
         """A serial number already used by another entry must be rejected."""
         api = FakeApi()
