@@ -23,6 +23,7 @@ from .api import (
 )
 from .const import (
     AVAILABLE_SENSORS,
+    DEFAULT_SENSORS,
     CONF_AUTH,
     CONF_PASSWORD,
     CONF_SCOOTER_ID,
@@ -138,7 +139,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     selector.SelectSelectorConfig(options=options)
                 ),
                 vol.Required(
-                    CONF_SENSORS, default=AVAILABLE_SENSORS
+                    CONF_SENSORS, default=DEFAULT_SENSORS
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
                         options=AVAILABLE_SENSORS,

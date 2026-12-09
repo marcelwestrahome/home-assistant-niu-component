@@ -6,6 +6,7 @@ MOTOR_INDEX_API_URI = "/v5/scooter/motor_data/index_info"
 MOTOINFO_LIST_API_URI = "/v5/scooter/list"
 MOTOINFO_ALL_API_URI = "/motoinfo/overallTally"
 TRACK_LIST_API_URI = "/v5/track/list/v2"
+TIRE_GAUGE_STATUS_API_URI = "/v5/tire_gauge/status"
 # FIRMWARE_BAS_URL = '/motorota/getfirmwareversion'
 
 DOMAIN = "niu"
@@ -26,6 +27,7 @@ SENSOR_TYPE_OVERALL = "TOTAL"
 SENSOR_TYPE_POS = "POSITION"
 # SENSOR_TYPE_SYSTEM = 'SYSTEM'
 SENSOR_TYPE_TRACK = "TRACK"
+SENSOR_TYPE_TPMS = "TPMS"
 
 AVAILABLE_SENSORS = [
     "BatteryChargeA",
@@ -56,7 +58,16 @@ AVAILABLE_SENSORS = [
     "LastTrackAverageSpeed",
     "LastTrackRidingtime",
     "LastTrackThumb",
+    "TirePressureFront",
+    "TirePressureRear",
+    "TireTemperatureFront",
+    "TireTemperatureRear",
+    "TireLastUpdateFront",
+    "TireLastUpdateRear",
 ]
+# Optional TPMS hardware adds a cloud request per polling cycle. Keep all TPMS
+# entities opt-in until a vehicle reports the accessory and the user selects it.
+DEFAULT_SENSORS = [sensor for sensor in AVAILABLE_SENSORS if not sensor.startswith("Tire")]
 SENSOR_TYPES = {
     "BatteryChargeA": [
         "battery_charge_a",
@@ -253,6 +264,30 @@ SENSOR_TYPES = {
         SENSOR_TYPE_TRACK,
         "none",
         "mdi:map",
+    ],
+    "TirePressureFront": [
+        "tire_pressure_front", "bar", "front_pressure", SENSOR_TYPE_TPMS,
+        "pressure", "mdi:car-tire-alert",
+    ],
+    "TirePressureRear": [
+        "tire_pressure_rear", "bar", "rear_pressure", SENSOR_TYPE_TPMS,
+        "pressure", "mdi:car-tire-alert",
+    ],
+    "TireTemperatureFront": [
+        "tire_temperature_front", "°C", "front_temperature", SENSOR_TYPE_TPMS,
+        "temperature", "mdi:thermometer",
+    ],
+    "TireTemperatureRear": [
+        "tire_temperature_rear", "°C", "rear_temperature", SENSOR_TYPE_TPMS,
+        "temperature", "mdi:thermometer",
+    ],
+    "TireLastUpdateFront": [
+        "tire_last_update_front", "", "front_timestamp", SENSOR_TYPE_TPMS,
+        "timestamp", "mdi:clock-outline",
+    ],
+    "TireLastUpdateRear": [
+        "tire_last_update_rear", "", "rear_timestamp", SENSOR_TYPE_TPMS,
+        "timestamp", "mdi:clock-outline",
     ],
 }
 

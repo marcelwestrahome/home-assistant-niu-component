@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 import logging
 from threading import Lock
@@ -16,6 +16,7 @@ from .const import (
     MOTOINFO_ALL_API_URI,
     MOTOINFO_LIST_API_URI,
     TRACK_LIST_API_URI,
+    TIRE_GAUGE_STATUS_API_URI,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -112,6 +113,7 @@ class NiuApi:
         self.dataMoto = None
         self.dataMotoInfo = None
         self.dataTrackInfo = None
+        self.dataTireGaugeStatus = None
         self.sn = None
         self.sensor_prefix = ""
 
@@ -522,6 +524,28 @@ class NiuApi:
         result = self.get_info(MOTOR_BATTERY_API_URI)
         if result is not None:
             self.dataBat = result
+
+    def getDataTireGauge(self, id_field):
+        """Return a canonical TPMS value from the status endpoint."""
+        if not isinstance(self.dataTireGaugeStatus, dict):
+            return None
+        try:
+            wheel, field = id_field.split("_", 1)
+            sample = self.dataTireGaugeStatus["data"][wheel]["data"][0]
+            value = sample[
+                {"pressure": "tire_pressure", "temperature": "tire_temp", "timestamp": "time_stamps"}[field]
+            ]
+            if field == "timestamp":
+                return datetime.fromtimestamp(value / 1000, timezone.utc)
+            return value
+        except (IndexError, KeyError, TypeError, ValueError):
+            return None
+
+    def updateTireGauge(self):
+        """Refresh canonical TPMS measurements once per coordinator cycle."""
+        status = self.get_info(TIRE_GAUGE_STATUS_API_URI)
+        if status is not None:
+            self.dataTireGaugeStatus = status
 
     def updateMoto(self):
         result = self.get_info(MOTOR_INDEX_API_URI)

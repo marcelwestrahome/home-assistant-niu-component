@@ -132,6 +132,7 @@ def install_homeassistant_stubs() -> None:
     camera.Camera = Camera
     sensor = types.ModuleType("homeassistant.components.sensor")
     sensor.SensorEntity = SensorEntity
+    sensor.SensorStateClass = type("SensorStateClass", (), {"MEASUREMENT": "measurement"})
 
     config_entries = types.ModuleType("homeassistant.config_entries")
     config_entries.ConfigFlow = ConfigFlow
