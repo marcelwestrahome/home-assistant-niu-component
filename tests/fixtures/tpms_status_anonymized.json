@@ -1,0 +1,57 @@
+{
+  "captured_at": "2026-12-09T06:28:31.790362Z",
+  "endpoint": "status",
+  "fixture": "run-20261209T062831Z-1bd0107a7dcc/02_status.json",
+  "http_status": 200,
+  "niu_business_status": 0,
+  "path": "/v5/tire_gauge/status",
+  "payload": {
+    "data": {
+      "front": {
+        "built_in": false,
+        "data": [
+          {
+            "tire_connect": false,
+            "tire_pressure": 2.06,
+            "tire_temp": 14,
+            "time_stamps": 1795716014000
+          }
+        ],
+        "device_version": "tire_gauge_v3",
+        "deviceid": "[REDACTED]",
+        "devicetype": "Control de presión y temperatura de los neumáticos",
+        "mac": "[REDACTED]",
+        "pressure_max": 2.8,
+        "pressure_min": 2,
+        "pressure_unit": "bar",
+        "temperature_max": 60,
+        "temperature_min": -20,
+        "temperature_unit": "c"
+      },
+      "rear": {
+        "built_in": false,
+        "data": [
+          {
+            "tire_connect": false,
+            "tire_pressure": 2.45,
+            "tire_temp": 15,
+            "time_stamps": 1795716009000
+          }
+        ],
+        "device_version": "tire_gauge_v3",
+        "deviceid": "[REDACTED]",
+        "devicetype": "Control de presión y temperatura de los neumáticos",
+        "mac": "[REDACTED]",
+        "pressure_max": 2.8,
+        "pressure_min": 2,
+        "pressure_unit": "bar",
+        "temperature_max": 60,
+        "temperature_min": -20,
+        "temperature_unit": "c"
+      }
+    },
+    "desc": "Correcto",
+    "status": 0,
+    "trace": "Correcto"
+  }
+}

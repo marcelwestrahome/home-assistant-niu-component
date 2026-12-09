@@ -1,0 +1,55 @@
+{
+  "captured_at": "2026-12-09T06:28:31.675361Z",
+  "endpoint": "realtime",
+  "fixture": "run-20261209T062831Z-1bd0107a7dcc/01_realtime.json",
+  "http_status": 200,
+  "niu_business_status": 0,
+  "path": "/v5/tire_gauge/realtime",
+  "payload": {
+    "data": {
+      "front": {
+        "id": "[REDACTED]",
+        "lastupdate": 1795716014,
+        "pressure": 2.06,
+        "status": {
+          "communication_failure": false,
+          "connected": false,
+          "leak": false,
+          "paired": true,
+          "power_low": false,
+          "pressure_high": false,
+          "pressure_low": false,
+          "temperature_high": false,
+          "temperature_low": false
+        },
+        "temperature": 14
+      },
+      "rear": {
+        "id": "[REDACTED]",
+        "lastupdate": 1795716009,
+        "pressure": 2.45,
+        "status": {
+          "communication_failure": false,
+          "connected": false,
+          "leak": false,
+          "paired": true,
+          "power_low": false,
+          "pressure_high": false,
+          "pressure_low": false,
+          "temperature_high": false,
+          "temperature_low": false
+        },
+        "temperature": 15
+      },
+      "setting": {
+        "pressure_high": 2.8000000000000003,
+        "pressure_low": 2,
+        "temperature_high": 1795716009,
+        "temperature_low": 236
+      }
+    },
+    "desc": "Correcto",
+    "status": 0,
+    "trace": "Correcto"
+  }
+}
