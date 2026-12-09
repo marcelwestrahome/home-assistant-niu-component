@@ -136,10 +136,12 @@ def install_homeassistant_stubs() -> None:
 
     config_entries = types.ModuleType("homeassistant.config_entries")
     config_entries.ConfigFlow = ConfigFlow
+    config_entries.OptionsFlowWithReload = ConfigFlow
     config_entries.ConfigEntry = type("ConfigEntry", (), {})
     config_entries.ConfigFlowResult = dict
     core = types.ModuleType("homeassistant.core")
     core.HomeAssistant = type("HomeAssistant", (), {})
+    core.callback = lambda func: func
 
     helpers = types.ModuleType("homeassistant.helpers")
     helpers.__path__ = []
