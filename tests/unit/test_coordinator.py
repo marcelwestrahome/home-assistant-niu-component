@@ -41,6 +41,9 @@ class FakeApi:
     def updateTrackInfo(self) -> None:
         self.calls.append("track")
 
+    def updateTireGauge(self) -> None:
+        self.calls.append("tpms")
+
 
 class CoordinatorTest(unittest.IsolatedAsyncioTestCase):
     """Verify one shared and selective polling cycle."""
@@ -118,6 +121,15 @@ class CoordinatorTest(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(groups, {self.const.SENSOR_TYPE_BAT})
+
+    async def test_tpms_group_fetches_once_per_cycle(self) -> None:
+        api = FakeApi()
+        coordinator = self.coordinator_module.NiuDataUpdateCoordinator(
+            FakeHass(), None, api, {self.const.SENSOR_TYPE_TPMS}
+        )
+        await coordinator.async_config_entry_first_refresh()
+        await coordinator._async_update_data()
+        self.assertEqual(api.calls, ["initialize", "tpms", "tpms"])
 
 
 if __name__ == "__main__":

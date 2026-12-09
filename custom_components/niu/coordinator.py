@@ -19,6 +19,7 @@ from .const import (
     SENSOR_TYPE_OVERALL,
     SENSOR_TYPE_POS,
     SENSOR_TYPE_TRACK,
+    SENSOR_TYPE_TPMS,
     SENSOR_TYPES,
 )
 
@@ -82,6 +83,8 @@ class NiuDataUpdateCoordinator(DataUpdateCoordinator[NiuApi]):
             self.api.updateMotoInfo()
         if SENSOR_TYPE_TRACK in self.sensor_groups:
             self.api.updateTrackInfo()
+        if SENSOR_TYPE_TPMS in self.sensor_groups:
+            self.api.updateTireGauge()
         return self.api
 
     async def _async_update_data(self) -> NiuApi:

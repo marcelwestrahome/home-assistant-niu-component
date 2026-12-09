@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 import logging
+import math
 from threading import Lock
 from time import gmtime, monotonic, strftime
 from typing import Any
@@ -16,6 +17,7 @@ from .const import (
     MOTOINFO_ALL_API_URI,
     MOTOINFO_LIST_API_URI,
     TRACK_LIST_API_URI,
+    TIRE_GAUGE_STATUS_API_URI,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -74,11 +76,15 @@ class NiuResponseError(NiuApiError):
 
 
 class NiuVehicleNotFoundError(NiuApiError):
-    """The selected vehicle index does not exist in the NIU account."""
+    """The selected vehicle does not exist in the NIU account."""
 
-    def __init__(self, scooter_id: int) -> None:
-        super().__init__(f"NIU vehicle index {scooter_id} does not exist")
-        self.scooter_id = scooter_id
+    def __init__(self, vehicle: int | str) -> None:
+        super().__init__(f"NIU vehicle {vehicle} does not exist")
+        self.vehicle = vehicle
+
+
+class NiuNoVehiclesError(NiuApiError):
+    """The NIU account does not contain any vehicles."""
 
 
 class NiuApi:
@@ -89,10 +95,12 @@ class NiuApi:
         scooter_id,
         language="en-US",
         timezone="UTC",
+        vehicle_sn=None,
     ) -> None:
         self.username = username
         self.password = password
         self.scooter_id = int(scooter_id)
+        self.vehicle_sn = str(vehicle_sn) if vehicle_sn else None
         self.language = language
         self.timezone = timezone
 
@@ -106,11 +114,12 @@ class NiuApi:
         self.dataMoto = None
         self.dataMotoInfo = None
         self.dataTrackInfo = None
+        self.dataTireGaugeStatus = None
         self.sn = None
         self.sensor_prefix = ""
 
     @classmethod
-    def from_hass(cls, hass, username, password, scooter_id):
+    def from_hass(cls, hass, username, password, scooter_id, vehicle_sn=None):
         """Create NiuApi with locale settings from Home Assistant config."""
         language = hass.config.language
         # Only append country if language is a bare code (e.g. "en"),
@@ -121,12 +130,17 @@ class NiuApi:
             username,
             password,
             scooter_id,
+            vehicle_sn=vehicle_sn,
             language=language,
             timezone=str(hass.config.time_zone),
         )
 
     def initialize(self):
         """Authenticate and load vehicle metadata without polling entity data."""
+        self.select_vehicle(self.get_vehicles(), self.vehicle_sn)
+
+    def get_vehicles(self):
+        """Authenticate and return the vehicles available to the account."""
         self.get_token()
         vehicles = self.get_vehicles_info(MOTOINFO_LIST_API_URI)
         try:
@@ -136,20 +150,46 @@ class NiuApi:
 
         if not isinstance(items, list):
             raise NiuResponseError("NIU vehicle list has an unexpected format")
-        if self.scooter_id < 0 or self.scooter_id >= len(items):
-            raise NiuVehicleNotFoundError(self.scooter_id)
+        if not items:
+            raise NiuNoVehiclesError("No vehicles found in the NIU account")
+        if any(
+            not isinstance(vehicle, dict)
+            or not vehicle.get("sn_id")
+            for vehicle in items
+        ):
+            raise NiuResponseError("NIU vehicle list has an unexpected format")
+        return items
+
+    def select_vehicle(self, items, vehicle_sn=None):
+        """Select a vehicle by serial number, falling back to its legacy index."""
+        if vehicle_sn is not None:
+            try:
+                scooter_id = next(
+                    index
+                    for index, vehicle in enumerate(items)
+                    if str(vehicle.get("sn_id")) == str(vehicle_sn)
+                )
+            except StopIteration as err:
+                raise NiuVehicleNotFoundError(vehicle_sn) from err
+        else:
+            scooter_id = self.scooter_id
+            if scooter_id < 0 or scooter_id >= len(items):
+                raise NiuVehicleNotFoundError(scooter_id)
 
         try:
-            vehicle = items[self.scooter_id]
+            vehicle = items[scooter_id]
             sn = vehicle["sn_id"]
-            scooter_name = vehicle["scooter_name"]
         except (KeyError, TypeError) as err:
             raise NiuResponseError("NIU vehicle list has an unexpected format") from err
-        if not sn or not scooter_name:
+        if not sn:
             raise NiuResponseError("NIU vehicle list has an unexpected format")
 
+        self.scooter_id = scooter_id
         self.sn = str(sn)
-        self.sensor_prefix = str(scooter_name)
+        self.vehicle_sn = self.sn
+        self.sensor_prefix = (
+            str(vehicle.get("scooter_name") or "").strip() or "Unnamed vehicle"
+        )
 
     def get_token(self):
         """Authenticate with username and password and return an access token."""
@@ -392,6 +432,27 @@ class NiuApi:
             json={"index": "0", "pagesize": 10, "sn": self.sn},
         )
 
+    @staticmethod
+    def _latest_completed_track(payload):
+        data = payload.get("data") if isinstance(payload, dict) else None
+        if isinstance(data, dict):
+            data = data.get("items")
+        if not isinstance(data, list):
+            return None
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            try:
+                distance = float(item.get("distance", 0))
+                riding_time = float(item.get("ridingtime", 0))
+                start_time = float(item.get("startTime", 0))
+                end_time = float(item.get("endTime", 0))
+            except (TypeError, ValueError):
+                continue
+            if distance > 0 and (riding_time > 0 or end_time > start_time):
+                return item
+        return None
+
     def getDataBatA(self, id_field):
         try:
             return self.dataBat["data"]["batteries"]["compartmentA"][id_field]
@@ -436,7 +497,11 @@ class NiuApi:
 
     def getDataTrack(self, id_field):
         try:
-            value = self.dataTrackInfo["data"][0][id_field]
+            if id_field == "track_thumb":
+                track = self._latest_completed_track(self.dataTrackInfo)
+            else:
+                track = self.dataTrackInfo["data"][0]
+            value = track[id_field]
         except (IndexError, KeyError, TypeError):
             return None
 
@@ -453,23 +518,53 @@ class NiuApi:
             except (OSError, TypeError, ValueError):
                 return None
         if id_field == "track_thumb":
-            if not isinstance(value, str):
-                return None
-            thumburl = value
-            # Rewrite domestic CDN URLs to overseas; skip if already overseas
-            if "app-api.niucache.com" in thumburl:
-                thumburl = thumburl.replace(
-                    "app-api.niucache.com", "app-api-fk.niu.com"
-                )
-            if "/track/thumb/" in thumburl and "/track/overseas/thumb/" not in thumburl:
-                thumburl = thumburl.replace("/track/thumb/", "/track/overseas/thumb/")
-            return thumburl
+            return value if isinstance(value, str) else None
         return value
 
     def updateBat(self):
         result = self.get_info(MOTOR_BATTERY_API_URI)
         if result is not None:
             self.dataBat = result
+
+    def getDataTireGauge(self, id_field):
+        """Return a canonical TPMS value from the status endpoint."""
+        if not isinstance(self.dataTireGaugeStatus, dict):
+            return None
+        try:
+            wheel, field = id_field.split("_", 1)
+            wheel_data = self.dataTireGaugeStatus["data"][wheel]
+            sample = wheel_data["data"][0]
+            value = sample[
+                {"pressure": "tire_pressure", "temperature": "tire_temp", "timestamp": "time_stamps"}[field]
+            ]
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                return None
+            if not math.isfinite(value):
+                return None
+            if field == "timestamp":
+                if value <= 0:
+                    return None
+                return datetime.fromtimestamp(value / 1000, timezone.utc)
+            if field == "pressure" and wheel_data.get("pressure_unit") != "bar":
+                return None
+            if field == "temperature" and wheel_data.get("temperature_unit") != "c":
+                return None
+            return value
+        except (IndexError, KeyError, TypeError, ValueError, OverflowError, OSError):
+            return None
+
+    def updateTireGauge(self):
+        """Refresh optional TPMS measurements without affecting core vehicle data."""
+        try:
+            status = self.get_info(TIRE_GAUGE_STATUS_API_URI)
+        except NiuResponseError as err:
+            # TPMS is an optional accessory. NIU returns an API-level error for
+            # some vehicles without it; keep the main integration available.
+            _LOGGER.debug("NIU TPMS data is unavailable: %s", err)
+            self.dataTireGaugeStatus = None
+            return
+        if status is not None:
+            self.dataTireGaugeStatus = status
 
     def updateMoto(self):
         result = self.get_info(MOTOR_INDEX_API_URI)

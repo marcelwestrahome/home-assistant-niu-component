@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 
 from .const import (
-    CONF_AUTH,
-    CONF_SENSORS,
+    selected_sensors,
     DOMAIN,
     SENSOR_TYPE_BAT,
     SENSOR_TYPE_BAT2,
@@ -15,6 +14,7 @@ from .const import (
     SENSOR_TYPE_OVERALL,
     SENSOR_TYPE_POS,
     SENSOR_TYPE_TRACK,
+    SENSOR_TYPE_TPMS,
     SENSOR_TYPES,
 )
 from .coordinator import NiuDataUpdateCoordinator
@@ -24,7 +24,7 @@ from .entity import NiuCoordinatorEntity
 async def async_setup_entry(hass, entry, async_add_entities) -> None:
     """Set up NIU sensors from a config entry."""
     coordinator: NiuDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    sensors_selected = entry.data[CONF_AUTH][CONF_SENSORS]
+    sensors_selected = selected_sensors(entry)
 
     entities = []
     for sensor in sensors_selected:
@@ -71,6 +71,10 @@ class NiuSensor(NiuCoordinatorEntity, SensorEntity):
         self._attr_native_unit_of_measurement = unit or None
         self._attr_device_class = device_class if device_class != "none" else None
         self._attr_icon = icon
+        if self._sensor_group == SENSOR_TYPE_TPMS and self._data_field.endswith(
+            ("pressure", "temperature")
+        ):
+            self._attr_state_class = SensorStateClass.MEASUREMENT
 
     @property
     def native_value(self):
@@ -89,6 +93,8 @@ class NiuSensor(NiuCoordinatorEntity, SensorEntity):
             return self._api.getDataOverall(self._data_field)
         if self._sensor_group == SENSOR_TYPE_TRACK:
             return self._api.getDataTrack(self._data_field)
+        if self._sensor_group == SENSOR_TYPE_TPMS:
+            return self._api.getDataTireGauge(self._data_field)
         return None
 
     @property

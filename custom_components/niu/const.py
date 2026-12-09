@@ -6,12 +6,14 @@ MOTOR_INDEX_API_URI = "/v5/scooter/motor_data/index_info"
 MOTOINFO_LIST_API_URI = "/v5/scooter/list"
 MOTOINFO_ALL_API_URI = "/motoinfo/overallTally"
 TRACK_LIST_API_URI = "/v5/track/list/v2"
+TIRE_GAUGE_STATUS_API_URI = "/v5/tire_gauge/status"
 # FIRMWARE_BAS_URL = '/motorota/getfirmwareversion'
 
 DOMAIN = "niu"
 CONF_USERNAME = "username"
 CONF_PASSWORD = "password"
 CONF_SCOOTER_ID = "scooter_id"
+CONF_VEHICLE = "vehicle"
 CONF_AUTH = "conf_auth"
 CONF_SENSORS = "sensors_selected"
 
@@ -25,6 +27,7 @@ SENSOR_TYPE_OVERALL = "TOTAL"
 SENSOR_TYPE_POS = "POSITION"
 # SENSOR_TYPE_SYSTEM = 'SYSTEM'
 SENSOR_TYPE_TRACK = "TRACK"
+SENSOR_TYPE_TPMS = "TPMS"
 
 AVAILABLE_SENSORS = [
     "BatteryChargeA",
@@ -55,7 +58,18 @@ AVAILABLE_SENSORS = [
     "LastTrackAverageSpeed",
     "LastTrackRidingtime",
     "LastTrackThumb",
+    "TirePressureFront",
+    "TirePressureRear",
+    "TireTemperatureFront",
+    "TireTemperatureRear",
+    "TireLastUpdateFront",
+    "TireLastUpdateRear",
 ]
+# Optional TPMS hardware adds a cloud request per polling cycle. Keep all TPMS
+# entities opt-in until a vehicle reports the accessory and the user selects it.
+TPMS_SENSORS = [sensor for sensor in AVAILABLE_SENSORS if sensor.startswith("Tire")]
+DEFAULT_SENSORS = [sensor for sensor in AVAILABLE_SENSORS if sensor not in TPMS_SENSORS]
+CONF_TPMS_SENSORS = "tpms_sensors"
 SENSOR_TYPES = {
     "BatteryChargeA": [
         "battery_charge_a",
@@ -253,6 +267,30 @@ SENSOR_TYPES = {
         "none",
         "mdi:map",
     ],
+    "TirePressureFront": [
+        "tire_pressure_front", "bar", "front_pressure", SENSOR_TYPE_TPMS,
+        "pressure", "mdi:car-tire-alert",
+    ],
+    "TirePressureRear": [
+        "tire_pressure_rear", "bar", "rear_pressure", SENSOR_TYPE_TPMS,
+        "pressure", "mdi:car-tire-alert",
+    ],
+    "TireTemperatureFront": [
+        "tire_temperature_front", "°C", "front_temperature", SENSOR_TYPE_TPMS,
+        "temperature", "mdi:thermometer",
+    ],
+    "TireTemperatureRear": [
+        "tire_temperature_rear", "°C", "rear_temperature", SENSOR_TYPE_TPMS,
+        "temperature", "mdi:thermometer",
+    ],
+    "TireLastUpdateFront": [
+        "tire_last_update_front", "", "front_timestamp", SENSOR_TYPE_TPMS,
+        "timestamp", "mdi:clock-outline",
+    ],
+    "TireLastUpdateRear": [
+        "tire_last_update_rear", "", "rear_timestamp", SENSOR_TYPE_TPMS,
+        "timestamp", "mdi:clock-outline",
+    ],
 }
 
 # Names stored by releases before dual-battery support was introduced. Keep
@@ -266,3 +304,15 @@ SENSOR_TYPES["BatteryGrade"] = [
     "battery_grade",
     *SENSOR_TYPES["BatteryGradeA"][1:],
 ]
+
+
+def selected_sensors(entry):
+    """Preserve configured sensors and apply only the optional TPMS selection."""
+    original = entry.data.get(CONF_AUTH, {}).get(CONF_SENSORS, [])
+    options = getattr(entry, "options", {})
+    if CONF_TPMS_SENSORS not in options:
+        return list(original)
+    selected_tpms = options[CONF_TPMS_SENSORS]
+    return [sensor for sensor in original if sensor not in TPMS_SENSORS] + [
+        sensor for sensor in TPMS_SENSORS if sensor in selected_tpms
+    ]
