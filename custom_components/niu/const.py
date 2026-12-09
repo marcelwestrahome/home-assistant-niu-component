@@ -67,7 +67,9 @@ AVAILABLE_SENSORS = [
 ]
 # Optional TPMS hardware adds a cloud request per polling cycle. Keep all TPMS
 # entities opt-in until a vehicle reports the accessory and the user selects it.
-DEFAULT_SENSORS = [sensor for sensor in AVAILABLE_SENSORS if not sensor.startswith("Tire")]
+TPMS_SENSORS = [sensor for sensor in AVAILABLE_SENSORS if sensor.startswith("Tire")]
+DEFAULT_SENSORS = [sensor for sensor in AVAILABLE_SENSORS if sensor not in TPMS_SENSORS]
+CONF_TPMS_SENSORS = "tpms_sensors"
 SENSOR_TYPES = {
     "BatteryChargeA": [
         "battery_charge_a",
@@ -302,3 +304,15 @@ SENSOR_TYPES["BatteryGrade"] = [
     "battery_grade",
     *SENSOR_TYPES["BatteryGradeA"][1:],
 ]
+
+
+def selected_sensors(entry):
+    """Preserve configured sensors and apply only the optional TPMS selection."""
+    original = entry.data.get(CONF_AUTH, {}).get(CONF_SENSORS, [])
+    options = getattr(entry, "options", {})
+    if CONF_TPMS_SENSORS not in options:
+        return list(original)
+    selected_tpms = options[CONF_TPMS_SENSORS]
+    return [sensor for sensor in original if sensor not in TPMS_SENSORS] + [
+        sensor for sensor in TPMS_SENSORS if sensor in selected_tpms
+    ]
