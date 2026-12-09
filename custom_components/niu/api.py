@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import hashlib
 import logging
+import math
 from threading import Lock
 from time import gmtime, monotonic, strftime
 from typing import Any
@@ -531,14 +532,25 @@ class NiuApi:
             return None
         try:
             wheel, field = id_field.split("_", 1)
-            sample = self.dataTireGaugeStatus["data"][wheel]["data"][0]
+            wheel_data = self.dataTireGaugeStatus["data"][wheel]
+            sample = wheel_data["data"][0]
             value = sample[
                 {"pressure": "tire_pressure", "temperature": "tire_temp", "timestamp": "time_stamps"}[field]
             ]
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                return None
+            if not math.isfinite(value):
+                return None
             if field == "timestamp":
+                if value <= 0:
+                    return None
                 return datetime.fromtimestamp(value / 1000, timezone.utc)
+            if field == "pressure" and wheel_data.get("pressure_unit") != "bar":
+                return None
+            if field == "temperature" and wheel_data.get("temperature_unit") != "c":
+                return None
             return value
-        except (IndexError, KeyError, TypeError, ValueError):
+        except (IndexError, KeyError, TypeError, ValueError, OverflowError, OSError):
             return None
 
     def updateTireGauge(self):
