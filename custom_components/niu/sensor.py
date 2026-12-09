@@ -5,8 +5,7 @@ from __future__ import annotations
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 
 from .const import (
-    CONF_AUTH,
-    CONF_SENSORS,
+    selected_sensors,
     DOMAIN,
     SENSOR_TYPE_BAT,
     SENSOR_TYPE_BAT2,
@@ -25,7 +24,7 @@ from .entity import NiuCoordinatorEntity
 async def async_setup_entry(hass, entry, async_add_entities) -> None:
     """Set up NIU sensors from a config entry."""
     coordinator: NiuDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    sensors_selected = entry.data[CONF_AUTH][CONF_SENSORS]
+    sensors_selected = selected_sensors(entry)
 
     entities = []
     for sensor in sensors_selected:
