@@ -8,6 +8,7 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .api import (
@@ -29,6 +30,9 @@ from .const import (
     CONF_SCOOTER_ID,
     CONF_SENSORS,
     CONF_USERNAME,
+    CONF_TPMS_SENSORS,
+    TPMS_SENSORS,
+    selected_sensors,
     CONF_VEHICLE,
     DEFAULT_SCOOTER_ID,
     DOMAIN,
@@ -50,6 +54,12 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for the NIU integration."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        """Configure optional TPMS sensors without replacing the entry."""
+        return NiuOptionsFlow()
 
     def __init__(self) -> None:
         super().__init__()
@@ -151,4 +161,43 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
         return self.async_show_form(
             step_id="vehicle", data_schema=schema, errors=errors
+        )
+
+
+class NiuOptionsFlow(config_entries.OptionsFlowWithReload):
+    """Configure TPMS sensors on an existing NIU entry."""
+
+    async def async_step_init(self, user_input=None) -> ConfigFlowResult:
+        errors = {}
+        if user_input is not None:
+            tpms = user_input[CONF_TPMS_SENSORS]
+            if not isinstance(tpms, list) or any(sensor not in TPMS_SENSORS for sensor in tpms):
+                errors["base"] = "invalid_tpms_selection"
+            elif not tpms and not any(
+                sensor not in TPMS_SENSORS
+                for sensor in selected_sensors(self.config_entry)
+            ):
+                errors["base"] = "no_sensors"
+            else:
+                return self.async_create_entry(
+                    title="",
+                    data={**self.config_entry.options, CONF_TPMS_SENSORS: tpms},
+                )
+
+        current = [
+            sensor for sensor in selected_sensors(self.config_entry)
+            if sensor in TPMS_SENSORS
+        ]
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({
+                vol.Required(CONF_TPMS_SENSORS, default=current): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=TPMS_SENSORS,
+                        multiple=True,
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
+                )
+            }),
+            errors=errors,
         )
