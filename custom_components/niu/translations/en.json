@@ -31,5 +31,20 @@
             }
         }
     },
-    "title": "NIU"
+    "title": "NIU",
+    "options": {
+        "step": {
+            "init": {
+                "title": "TPMS sensors",
+                "description": "Select optional tire pressure, temperature and last measurement sensors. Existing non-TPMS sensors are unchanged.",
+                "data": {
+                    "tpms_sensors": "TPMS sensors"
+                }
+            }
+        },
+        "error": {
+            "invalid_tpms_selection": "Select valid TPMS sensors.",
+            "no_sensors": "At least one sensor must remain selected."
+        }
+    }
 }
