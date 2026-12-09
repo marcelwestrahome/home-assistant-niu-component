@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 import sys
@@ -23,13 +24,8 @@ class TpmsApiTest(unittest.TestCase):
         api = importlib.import_module("custom_components.niu.api")
         self.const = importlib.import_module("custom_components.niu.const")
         self.api = api.NiuApi("u", "p", 0)
-        self.api.dataTireGaugeStatus = {
-            "status": 0,
-            "data": {
-                "front": {"data": [{"tire_pressure": 2.06, "tire_temp": 14}]},
-                "rear": {"data": [{"tire_pressure": 2.45, "tire_temp": 15, "time_stamps": 1795716009000}]},
-            },
-        }
+        fixture = REPOSITORY_ROOT / "tests" / "fixtures" / "tpms_status_anonymized.json"
+        self.api.dataTireGaugeStatus = json.loads(fixture.read_text(encoding="utf-8"))["payload"]
 
     def test_status_payload_exposes_bar_and_celsius_measurements(self) -> None:
         self.assertEqual(self.api.getDataTireGauge("front_pressure"), 2.06)
@@ -70,6 +66,24 @@ class TpmsApiTest(unittest.TestCase):
         self.api.dataTireGaugeStatus = {"data": {"front": {"data": []}}}
         self.assertIsNone(self.api.getDataTireGauge("front_pressure"))
         self.assertIsNone(self.api.getDataTireGauge("rear_temperature"))
+
+    def test_unknown_units_are_not_mislabeled(self) -> None:
+        front = self.api.dataTireGaugeStatus["data"]["front"]
+        front["pressure_unit"] = "psi"
+        front["temperature_unit"] = "f"
+        self.assertIsNone(self.api.getDataTireGauge("front_pressure"))
+        self.assertIsNone(self.api.getDataTireGauge("front_temperature"))
+
+    def test_invalid_values_do_not_escape_parser(self) -> None:
+        sample = self.api.dataTireGaugeStatus["data"]["front"]["data"][0]
+        for invalid in (None, True, "bad", float("nan"), float("inf")):
+            with self.subTest(value=invalid):
+                sample["tire_pressure"] = invalid
+                self.assertIsNone(self.api.getDataTireGauge("front_pressure"))
+        for invalid in (0, -1, 10**30, "bad", True):
+            with self.subTest(timestamp=invalid):
+                sample["time_stamps"] = invalid
+                self.assertIsNone(self.api.getDataTireGauge("front_timestamp"))
 
 
 if __name__ == "__main__":
