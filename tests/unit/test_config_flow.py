@@ -174,5 +174,31 @@ class ConfigFlowTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["errors"], {"base": "unknown"})
 
 
+    async def test_tpms_options_preserve_existing_entry_and_sensors(self):
+        auth = {**self.credentials, self.const.CONF_SENSORS: ["BatteryChargeA", "LastTrackThumb"]}
+        entry = types.SimpleNamespace(data={self.const.CONF_AUTH: auth}, options={"other": True})
+        flow = self.flow.async_get_options_flow(entry)
+        flow.config_entry = entry
+        form = await flow.async_step_init()
+        self.assertEqual(form["step_id"], "init")
+        self.assertEqual(form["data_schema"][self.const.CONF_TPMS_SENSORS]["options"], self.const.TPMS_SENSORS)
+        result = await flow.async_step_init({self.const.CONF_TPMS_SENSORS: self.const.TPMS_SENSORS})
+        self.assertEqual(entry.data[self.const.CONF_AUTH], auth)
+        self.assertEqual(result["data"]["other"], True)
+        entry.options = result["data"]
+        self.assertEqual(self.const.selected_sensors(entry), ["BatteryChargeA", "LastTrackThumb"] + self.const.TPMS_SENSORS)
+        result = await flow.async_step_init({self.const.CONF_TPMS_SENSORS: []})
+        entry.options = result["data"]
+        self.assertEqual(self.const.selected_sensors(entry), ["BatteryChargeA", "LastTrackThumb"])
+
+    async def test_tpms_options_preserve_initial_selection_and_reject_empty_entry(self):
+        entry = types.SimpleNamespace(data={self.const.CONF_AUTH: {self.const.CONF_SENSORS: ["TirePressureFront"]}}, options={})
+        self.assertEqual(self.const.selected_sensors(entry), ["TirePressureFront"])
+        flow = self.flow.async_get_options_flow(entry)
+        flow.config_entry = entry
+        result = await flow.async_step_init({self.const.CONF_TPMS_SENSORS: []})
+        self.assertEqual(result["errors"], {"base": "no_sensors"})
+
+
 if __name__ == "__main__":
     unittest.main()
