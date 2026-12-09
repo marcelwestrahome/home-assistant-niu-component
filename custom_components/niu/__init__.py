@@ -12,7 +12,7 @@ from .const import (
     CONF_AUTH,
     CONF_PASSWORD,
     CONF_SCOOTER_ID,
-    CONF_SENSORS,
+    selected_sensors,
     CONF_USERNAME,
     DOMAIN,
 )
@@ -34,7 +34,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if niu_auth is None:
         return False
 
-    sensors_selected = niu_auth.get(CONF_SENSORS, [])
+    sensors_selected = selected_sensors(entry)
     if not sensors_selected:
         _LOGGER.error("No NIU sensors selected; integration cannot be set up")
         return False
@@ -97,9 +97,8 @@ def _migrate_device_identifier(
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
     _LOGGER.debug("Unloading NIU config entry")
-    niu_auth = entry.data.get(CONF_AUTH, {})
     unload_ok = await hass.config_entries.async_unload_platforms(
-        entry, _get_platforms(niu_auth.get(CONF_SENSORS, []))
+        entry, _get_platforms(selected_sensors(entry))
     )
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
