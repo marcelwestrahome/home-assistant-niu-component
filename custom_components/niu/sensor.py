@@ -77,6 +77,13 @@ class NiuSensor(NiuCoordinatorEntity, SensorEntity):
         self._attr_icon = icon or None
 
     @property
+    def available(self) -> bool:
+        """Report compartment B as unavailable when the scooter has one battery."""
+        if self._sensor_group == SENSOR_TYPE_BAT2 and not self._api.hasSecondBattery():
+            return False
+        return super().available
+
+    @property
     def native_value(self):
         """Return a value from the coordinator's cached API response."""
         if self._sensor_group == SENSOR_TYPE_BAT:

@@ -32,11 +32,22 @@ in each user's profile, in the sensor picker too. The "Key" column is the name
 | Battery A charge | `BatteryChargeA` | % | Charge level of the pack in compartment A |
 | Battery B charge | `BatteryChargeB` | % | Charge level of the pack in compartment B |
 | Battery A fitted | `Isconnected` | | Whether a pack is present in compartment A. This is about the compartment, not about any network connection |
+| Battery B fitted | `IsconnectedB` | | Whether a pack is present in compartment B |
 | Battery A charge cycles | `TimesCharged` | x | Charge cycles counted for compartment A |
+| Battery B charge cycles | `TimesChargedB` | x | Charge cycles counted for compartment B |
 | Battery A temperature | `Temperature` | °C | |
+| Battery B temperature | `TemperatureB` | °C | |
 | Battery A temperature status | `temperatureDesc` | | NIU's own wording, for example `normal` |
+| Battery B temperature status | `temperatureDescB` | | NIU's own wording, for example `normal` |
 | Battery A health | `BatteryGradeA` | % | Remaining capacity compared with a new pack |
 | Battery B health | `BatteryGradeB` | % | Remaining capacity compared with a new pack |
+
+Not every NIU has two battery compartments. On a vehicle that reports only one,
+the compartment B sensors stay `unavailable` rather than repeating compartment
+A's readings, so an unused compartment never looks like a second pack. On a
+vehicle with two compartments, "Battery B fitted" is what tells you whether a
+pack is in the second slot: charge and health are often identical for two packs
+that are charged together, while temperature and charge cycles differ per pack.
 
 ### Vehicle status — NIU `index_info`
 

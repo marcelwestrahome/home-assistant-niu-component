@@ -74,6 +74,9 @@
             "is_connected": {
                 "name": "Batterij A geplaatst"
             },
+            "is_connected_b": {
+                "name": "Batterij B geplaatst"
+            },
             "is_locked": {
                 "name": "Vergrendeld"
             },
@@ -107,14 +110,23 @@
             "temp_descr": {
                 "name": "Temperatuurstatus batterij A"
             },
+            "temp_descr_b": {
+                "name": "Temperatuurstatus batterij B"
+            },
             "temperature": {
                 "name": "Temperatuur batterij A"
+            },
+            "temperature_b": {
+                "name": "Temperatuur batterij B"
             },
             "time_left": {
                 "name": "Resterende laadtijd"
             },
             "times_charged": {
                 "name": "Laadcycli batterij A"
+            },
+            "times_charged_b": {
+                "name": "Laadcycli batterij B"
             },
             "total_mileage": {
                 "name": "Totale afstand"
@@ -127,9 +139,13 @@
                 "battery_charge_a": "Laadniveau batterij A",
                 "battery_charge_b": "Laadniveau batterij B",
                 "is_connected": "Batterij A geplaatst",
+                "is_connected_b": "Batterij B geplaatst",
                 "times_charged": "Laadcycli batterij A",
+                "times_charged_b": "Laadcycli batterij B",
                 "temp_descr": "Temperatuurstatus batterij A",
+                "temp_descr_b": "Temperatuurstatus batterij B",
                 "temperature": "Temperatuur batterij A",
+                "temperature_b": "Temperatuur batterij B",
                 "battery_grade_a": "Batterijgezondheid A",
                 "battery_grade_b": "Batterijgezondheid B",
                 "current_speed": "Huidige snelheid",

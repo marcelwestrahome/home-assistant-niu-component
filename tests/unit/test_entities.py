@@ -23,9 +23,10 @@ class FakeApi:
     sn = "TEST-SN"
     sensor_prefix = "MQi"
 
-    def __init__(self) -> None:
+    def __init__(self, second_battery: bool = True) -> None:
         self.updateBat = Mock()
         self.updateMoto = Mock()
+        self.second_battery = second_battery
 
     def getDataBatA(self, field):
         return {"batteryCharging": 81}.get(field)
@@ -49,7 +50,7 @@ class FakeApi:
         return None
 
     def hasSecondBattery(self):
-        return True
+        return self.second_battery
 
 
 class FakeCoordinator:
@@ -130,6 +131,69 @@ class EntityTest(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIsInstance(sensor_a._attr_device_info["model"], str)
         self.assertEqual(sensor_a._attr_device_info, sensor_b._attr_device_info)
+
+    def test_both_battery_compartments_expose_the_same_fields(self) -> None:
+        """Every compartment A reading must have a compartment B counterpart."""
+        fields = {group: set() for group in ("BAT", "BAT2")}
+        for config in self.const.SENSOR_TYPES.values():
+            data_field, group = config[2], config[3]
+            if group in fields:
+                fields[group].add(data_field)
+
+        self.assertEqual(fields["BAT"], fields["BAT2"])
+        self.assertIn("isConnected", fields["BAT2"])
+
+    def test_compartment_b_sensors_are_selectable(self) -> None:
+        """The picker must offer the compartment B sensors as well."""
+        for sensor in (
+            "IsconnectedB",
+            "TimesChargedB",
+            "temperatureDescB",
+            "TemperatureB",
+        ):
+            self.assertIn(sensor, self.const.AVAILABLE_SENSORS)
+            self.assertEqual(self.const.SENSOR_TYPES[sensor][3], "BAT2")
+
+    def test_compartment_b_is_unavailable_on_single_battery_scooters(self) -> None:
+        """Scooters with one compartment must not report invented B readings."""
+        single = FakeApi(second_battery=False)
+        coordinator = FakeCoordinator(single)
+        sensor_b = self.sensor_module.NiuSensor(
+            coordinator,
+            "is_connected_b",
+            "",
+            "isConnected",
+            self.const.SENSOR_TYPE_BAT2,
+            "none",
+            "mdi:battery-check",
+        )
+        sensor_a = self.sensor_module.NiuSensor(
+            coordinator,
+            "is_connected",
+            "",
+            "isConnected",
+            self.const.SENSOR_TYPE_BAT,
+            "none",
+            "mdi:battery-check",
+        )
+
+        self.assertFalse(sensor_b.available)
+        self.assertTrue(sensor_a.available)
+
+    def test_compartment_b_is_available_with_a_second_battery(self) -> None:
+        """A scooter with two compartments keeps its B sensors usable."""
+        sensor_b = self.sensor_module.NiuSensor(
+            self.coordinator,
+            "battery_charge_b",
+            "%",
+            "batteryCharging",
+            self.const.SENSOR_TYPE_BAT2,
+            "battery",
+            "",
+        )
+
+        self.assertTrue(sensor_b.available)
+        self.assertEqual(sensor_b.native_value, 74)
 
     def test_sensors_avoid_binary_sensor_device_classes(self) -> None:
         """Classes such as connectivity and lock are invalid for a sensor."""

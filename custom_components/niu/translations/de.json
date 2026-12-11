@@ -74,6 +74,9 @@
             "is_connected": {
                 "name": "Batterie A eingesetzt"
             },
+            "is_connected_b": {
+                "name": "Batterie B eingesetzt"
+            },
             "is_locked": {
                 "name": "Verriegelt"
             },
@@ -107,14 +110,23 @@
             "temp_descr": {
                 "name": "Temperaturstatus Batterie A"
             },
+            "temp_descr_b": {
+                "name": "Temperaturstatus Batterie B"
+            },
             "temperature": {
                 "name": "Temperatur Batterie A"
+            },
+            "temperature_b": {
+                "name": "Temperatur Batterie B"
             },
             "time_left": {
                 "name": "Restliche Ladezeit"
             },
             "times_charged": {
                 "name": "Ladezyklen Batterie A"
+            },
+            "times_charged_b": {
+                "name": "Ladezyklen Batterie B"
             },
             "total_mileage": {
                 "name": "Gesamtstrecke"
@@ -127,9 +139,13 @@
                 "battery_charge_a": "Ladestand Batterie A",
                 "battery_charge_b": "Ladestand Batterie B",
                 "is_connected": "Batterie A eingesetzt",
+                "is_connected_b": "Batterie B eingesetzt",
                 "times_charged": "Ladezyklen Batterie A",
+                "times_charged_b": "Ladezyklen Batterie B",
                 "temp_descr": "Temperaturstatus Batterie A",
+                "temp_descr_b": "Temperaturstatus Batterie B",
                 "temperature": "Temperatur Batterie A",
+                "temperature_b": "Temperatur Batterie B",
                 "battery_grade_a": "Batteriezustand A",
                 "battery_grade_b": "Batteriezustand B",
                 "current_speed": "Aktuelle Geschwindigkeit",

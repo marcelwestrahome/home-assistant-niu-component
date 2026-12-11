@@ -74,6 +74,9 @@
             "is_connected": {
                 "name": "Batterie A installée"
             },
+            "is_connected_b": {
+                "name": "Batterie B installée"
+            },
             "is_locked": {
                 "name": "Verrouillé"
             },
@@ -107,14 +110,23 @@
             "temp_descr": {
                 "name": "État de température batterie A"
             },
+            "temp_descr_b": {
+                "name": "État de température batterie B"
+            },
             "temperature": {
                 "name": "Température batterie A"
+            },
+            "temperature_b": {
+                "name": "Température batterie B"
             },
             "time_left": {
                 "name": "Temps de charge restant"
             },
             "times_charged": {
                 "name": "Cycles de charge batterie A"
+            },
+            "times_charged_b": {
+                "name": "Cycles de charge batterie B"
             },
             "total_mileage": {
                 "name": "Distance totale"
@@ -127,9 +139,13 @@
                 "battery_charge_a": "Niveau de charge batterie A",
                 "battery_charge_b": "Niveau de charge batterie B",
                 "is_connected": "Batterie A installée",
+                "is_connected_b": "Batterie B installée",
                 "times_charged": "Cycles de charge batterie A",
+                "times_charged_b": "Cycles de charge batterie B",
                 "temp_descr": "État de température batterie A",
+                "temp_descr_b": "État de température batterie B",
                 "temperature": "Température batterie A",
+                "temperature_b": "Température batterie B",
                 "battery_grade_a": "Santé batterie A",
                 "battery_grade_b": "Santé batterie B",
                 "current_speed": "Vitesse actuelle",
