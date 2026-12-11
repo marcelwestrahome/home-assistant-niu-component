@@ -28,7 +28,7 @@
     "entity": {
         "camera": {
             "last_track": {
-                "name": "Último recorrido"
+                "name": "Mapa del último trayecto"
             }
         },
         "sensor": {
@@ -42,13 +42,13 @@
                 "name": "Carga de la batería B"
             },
             "battery_grade": {
-                "name": "Estado de la batería"
+                "name": "Salud de la batería"
             },
             "battery_grade_a": {
-                "name": "Estado de la batería A"
+                "name": "Salud de la batería A"
             },
             "battery_grade_b": {
-                "name": "Estado de la batería B"
+                "name": "Salud de la batería B"
             },
             "bind_days_count": {
                 "name": "Días de uso"
@@ -60,37 +60,37 @@
                 "name": "Velocidad actual"
             },
             "distance": {
-                "name": "Distancia"
+                "name": "Distancia del trayecto actual"
             },
             "estimated_mileage": {
                 "name": "Autonomía estimada"
             },
             "hdp": {
-                "name": "HDOP"
+                "name": "Precisión del GPS (HDOP)"
             },
             "is_charging": {
                 "name": "Cargando"
             },
             "is_connected": {
-                "name": "Conectado"
+                "name": "Batería A instalada"
             },
             "is_locked": {
                 "name": "Bloqueado"
             },
             "last_track_average_speed": {
-                "name": "Velocidad media del último recorrido"
+                "name": "Velocidad media del último trayecto"
             },
             "last_track_distance": {
-                "name": "Distancia del último recorrido"
+                "name": "Distancia del último trayecto"
             },
             "last_track_end_time": {
-                "name": "Hora de fin del último recorrido"
+                "name": "Fin del último trayecto"
             },
             "last_track_riding_time": {
-                "name": "Tiempo del último recorrido"
+                "name": "Duración del último trayecto"
             },
             "last_track_start_time": {
-                "name": "Hora de inicio del último recorrido"
+                "name": "Inicio del último trayecto"
             },
             "lat": {
                 "name": "Latitud"
@@ -99,25 +99,25 @@
                 "name": "Longitud"
             },
             "riding_time": {
-                "name": "Tiempo de conducción"
+                "name": "Duración del trayecto actual"
             },
             "scooter_connected": {
-                "name": "Scooter conectado"
+                "name": "Vehículo en línea"
             },
             "temp_descr": {
-                "name": "Descripción de la temperatura"
+                "name": "Estado de temperatura de la batería A"
             },
             "temperature": {
-                "name": "Temperatura"
+                "name": "Temperatura de la batería A"
             },
             "time_left": {
-                "name": "Tiempo restante"
+                "name": "Tiempo de carga restante"
             },
             "times_charged": {
-                "name": "Número de cargas"
+                "name": "Ciclos de carga de la batería A"
             },
             "total_mileage": {
-                "name": "Kilometraje total"
+                "name": "Distancia total"
             }
         }
     },
@@ -126,32 +126,32 @@
             "options": {
                 "battery_charge_a": "Carga de la batería A",
                 "battery_charge_b": "Carga de la batería B",
-                "is_connected": "Conectado",
-                "times_charged": "Número de cargas",
-                "temp_descr": "Descripción de la temperatura",
-                "temperature": "Temperatura",
-                "battery_grade_a": "Estado de la batería A",
-                "battery_grade_b": "Estado de la batería B",
+                "is_connected": "Batería A instalada",
+                "times_charged": "Ciclos de carga de la batería A",
+                "temp_descr": "Estado de temperatura de la batería A",
+                "temperature": "Temperatura de la batería A",
+                "battery_grade_a": "Salud de la batería A",
+                "battery_grade_b": "Salud de la batería B",
                 "current_speed": "Velocidad actual",
-                "scooter_connected": "Scooter conectado",
+                "scooter_connected": "Vehículo en línea",
                 "is_charging": "Cargando",
                 "is_locked": "Bloqueado",
-                "time_left": "Tiempo restante",
+                "time_left": "Tiempo de carga restante",
                 "estimated_mileage": "Autonomía estimada",
                 "centre_ctrl_batt": "Batería de la unidad de control",
-                "hdp": "HDOP",
+                "hdp": "Precisión del GPS (HDOP)",
                 "long": "Longitud",
                 "lat": "Latitud",
-                "distance": "Distancia",
-                "riding_time": "Tiempo de conducción",
-                "total_mileage": "Kilometraje total",
+                "distance": "Distancia del trayecto actual",
+                "riding_time": "Duración del trayecto actual",
+                "total_mileage": "Distancia total",
                 "bind_days_count": "Días de uso",
-                "last_track_start_time": "Hora de inicio del último recorrido",
-                "last_track_end_time": "Hora de fin del último recorrido",
-                "last_track_distance": "Distancia del último recorrido",
-                "last_track_average_speed": "Velocidad media del último recorrido",
-                "last_track_riding_time": "Tiempo del último recorrido",
-                "last_track_thumb": "Último recorrido"
+                "last_track_start_time": "Inicio del último trayecto",
+                "last_track_end_time": "Fin del último trayecto",
+                "last_track_distance": "Distancia del último trayecto",
+                "last_track_average_speed": "Velocidad media del último trayecto",
+                "last_track_riding_time": "Duración del último trayecto",
+                "last_track_thumb": "Mapa del último trayecto"
             }
         }
     },

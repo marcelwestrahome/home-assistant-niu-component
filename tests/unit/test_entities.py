@@ -131,6 +131,37 @@ class EntityTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(sensor_a._attr_device_info["model"], str)
         self.assertEqual(sensor_a._attr_device_info, sensor_b._attr_device_info)
 
+    def test_sensors_avoid_binary_sensor_device_classes(self) -> None:
+        """Classes such as connectivity and lock are invalid for a sensor."""
+        binary_only = {
+            "battery_charging",
+            "connectivity",
+            "lock",
+            "plug",
+            "power",
+            "presence",
+            "problem",
+        }
+        for sensor, config in self.const.SENSOR_TYPES.items():
+            with self.subTest(sensor=sensor):
+                self.assertNotIn(config[4], binary_only)
+
+    def test_empty_icon_lets_home_assistant_choose(self) -> None:
+        """A battery level must show the icon matching its own value."""
+        sensor_config = self.const.SENSOR_TYPES["BatteryChargeA"]
+        sensor = self.sensor_module.NiuSensor(
+            self.coordinator,
+            sensor_config[0],
+            sensor_config[1],
+            sensor_config[2],
+            sensor_config[3],
+            sensor_config[4],
+            sensor_config[5],
+        )
+
+        self.assertEqual(sensor._attr_device_class, "battery")
+        self.assertIsNone(sensor._attr_icon)
+
     def test_entities_take_their_names_from_the_translation_files(self) -> None:
         """Names must be resolved by Home Assistant, not built in code."""
         sensor_config = self.const.SENSOR_TYPES["ScooterConnected"]

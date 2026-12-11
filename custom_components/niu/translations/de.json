@@ -28,18 +28,18 @@
     "entity": {
         "camera": {
             "last_track": {
-                "name": "Letzte Fahrt"
+                "name": "Karte der letzten Fahrt"
             }
         },
         "sensor": {
             "battery_charge": {
-                "name": "Batterieladung"
+                "name": "Ladestand Batterie"
             },
             "battery_charge_a": {
-                "name": "Batterieladung A"
+                "name": "Ladestand Batterie A"
             },
             "battery_charge_b": {
-                "name": "Batterieladung B"
+                "name": "Ladestand Batterie B"
             },
             "battery_grade": {
                 "name": "Batteriezustand"
@@ -60,19 +60,19 @@
                 "name": "Aktuelle Geschwindigkeit"
             },
             "distance": {
-                "name": "Entfernung"
+                "name": "Entfernung der aktuellen Fahrt"
             },
             "estimated_mileage": {
                 "name": "Geschätzte Reichweite"
             },
             "hdp": {
-                "name": "HDOP"
+                "name": "GPS-Genauigkeit (HDOP)"
             },
             "is_charging": {
                 "name": "Lädt"
             },
             "is_connected": {
-                "name": "Verbunden"
+                "name": "Batterie A eingesetzt"
             },
             "is_locked": {
                 "name": "Verriegelt"
@@ -84,13 +84,13 @@
                 "name": "Entfernung der letzten Fahrt"
             },
             "last_track_end_time": {
-                "name": "Endzeit der letzten Fahrt"
+                "name": "Ende der letzten Fahrt"
             },
             "last_track_riding_time": {
                 "name": "Fahrzeit der letzten Fahrt"
             },
             "last_track_start_time": {
-                "name": "Startzeit der letzten Fahrt"
+                "name": "Beginn der letzten Fahrt"
             },
             "lat": {
                 "name": "Breitengrad"
@@ -99,59 +99,59 @@
                 "name": "Längengrad"
             },
             "riding_time": {
-                "name": "Fahrzeit"
+                "name": "Fahrzeit der aktuellen Fahrt"
             },
             "scooter_connected": {
-                "name": "Scooter verbunden"
+                "name": "Fahrzeug online"
             },
             "temp_descr": {
-                "name": "Temperaturbeschreibung"
+                "name": "Temperaturstatus Batterie A"
             },
             "temperature": {
-                "name": "Temperatur"
+                "name": "Temperatur Batterie A"
             },
             "time_left": {
-                "name": "Restzeit"
+                "name": "Restliche Ladezeit"
             },
             "times_charged": {
-                "name": "Ladezyklen"
+                "name": "Ladezyklen Batterie A"
             },
             "total_mileage": {
-                "name": "Gesamtkilometerstand"
+                "name": "Gesamtstrecke"
             }
         }
     },
     "selector": {
         "sensors": {
             "options": {
-                "battery_charge_a": "Batterieladung A",
-                "battery_charge_b": "Batterieladung B",
-                "is_connected": "Verbunden",
-                "times_charged": "Ladezyklen",
-                "temp_descr": "Temperaturbeschreibung",
-                "temperature": "Temperatur",
+                "battery_charge_a": "Ladestand Batterie A",
+                "battery_charge_b": "Ladestand Batterie B",
+                "is_connected": "Batterie A eingesetzt",
+                "times_charged": "Ladezyklen Batterie A",
+                "temp_descr": "Temperaturstatus Batterie A",
+                "temperature": "Temperatur Batterie A",
                 "battery_grade_a": "Batteriezustand A",
                 "battery_grade_b": "Batteriezustand B",
                 "current_speed": "Aktuelle Geschwindigkeit",
-                "scooter_connected": "Scooter verbunden",
+                "scooter_connected": "Fahrzeug online",
                 "is_charging": "Lädt",
                 "is_locked": "Verriegelt",
-                "time_left": "Restzeit",
+                "time_left": "Restliche Ladezeit",
                 "estimated_mileage": "Geschätzte Reichweite",
                 "centre_ctrl_batt": "Batterie der Steuereinheit",
-                "hdp": "HDOP",
+                "hdp": "GPS-Genauigkeit (HDOP)",
                 "long": "Längengrad",
                 "lat": "Breitengrad",
-                "distance": "Entfernung",
-                "riding_time": "Fahrzeit",
-                "total_mileage": "Gesamtkilometerstand",
+                "distance": "Entfernung der aktuellen Fahrt",
+                "riding_time": "Fahrzeit der aktuellen Fahrt",
+                "total_mileage": "Gesamtstrecke",
                 "bind_days_count": "Nutzungstage",
-                "last_track_start_time": "Startzeit der letzten Fahrt",
-                "last_track_end_time": "Endzeit der letzten Fahrt",
+                "last_track_start_time": "Beginn der letzten Fahrt",
+                "last_track_end_time": "Ende der letzten Fahrt",
                 "last_track_distance": "Entfernung der letzten Fahrt",
                 "last_track_average_speed": "Durchschnittsgeschwindigkeit der letzten Fahrt",
                 "last_track_riding_time": "Fahrzeit der letzten Fahrt",
-                "last_track_thumb": "Letzte Fahrt"
+                "last_track_thumb": "Karte der letzten Fahrt"
             }
         }
     },

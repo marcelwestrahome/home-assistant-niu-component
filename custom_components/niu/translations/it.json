@@ -28,7 +28,7 @@
     "entity": {
         "camera": {
             "last_track": {
-                "name": "Ultimo percorso"
+                "name": "Mappa ultimo viaggio"
             }
         },
         "sensor": {
@@ -42,13 +42,13 @@
                 "name": "Carica batteria B"
             },
             "battery_grade": {
-                "name": "Stato batteria"
+                "name": "Salute batteria"
             },
             "battery_grade_a": {
-                "name": "Stato batteria A"
+                "name": "Salute batteria A"
             },
             "battery_grade_b": {
-                "name": "Stato batteria B"
+                "name": "Salute batteria B"
             },
             "bind_days_count": {
                 "name": "Giorni di utilizzo"
@@ -60,37 +60,37 @@
                 "name": "Velocità attuale"
             },
             "distance": {
-                "name": "Distanza"
+                "name": "Distanza viaggio in corso"
             },
             "estimated_mileage": {
                 "name": "Autonomia stimata"
             },
             "hdp": {
-                "name": "HDOP"
+                "name": "Precisione GPS (HDOP)"
             },
             "is_charging": {
                 "name": "In carica"
             },
             "is_connected": {
-                "name": "Collegato"
+                "name": "Batteria A inserita"
             },
             "is_locked": {
                 "name": "Bloccato"
             },
             "last_track_average_speed": {
-                "name": "Velocità media ultimo percorso"
+                "name": "Velocità media ultimo viaggio"
             },
             "last_track_distance": {
-                "name": "Distanza ultimo percorso"
+                "name": "Distanza ultimo viaggio"
             },
             "last_track_end_time": {
-                "name": "Ora di fine ultimo percorso"
+                "name": "Fine ultimo viaggio"
             },
             "last_track_riding_time": {
-                "name": "Tempo di guida ultimo percorso"
+                "name": "Durata ultimo viaggio"
             },
             "last_track_start_time": {
-                "name": "Ora di inizio ultimo percorso"
+                "name": "Inizio ultimo viaggio"
             },
             "lat": {
                 "name": "Latitudine"
@@ -99,25 +99,25 @@
                 "name": "Longitudine"
             },
             "riding_time": {
-                "name": "Tempo di guida"
+                "name": "Durata viaggio in corso"
             },
             "scooter_connected": {
-                "name": "Scooter collegato"
+                "name": "Veicolo online"
             },
             "temp_descr": {
-                "name": "Descrizione temperatura"
+                "name": "Stato temperatura batteria A"
             },
             "temperature": {
-                "name": "Temperatura"
+                "name": "Temperatura batteria A"
             },
             "time_left": {
-                "name": "Tempo rimanente"
+                "name": "Tempo di carica rimanente"
             },
             "times_charged": {
-                "name": "Numero di ricariche"
+                "name": "Cicli di carica batteria A"
             },
             "total_mileage": {
-                "name": "Chilometraggio totale"
+                "name": "Distanza totale"
             }
         }
     },
@@ -126,32 +126,32 @@
             "options": {
                 "battery_charge_a": "Carica batteria A",
                 "battery_charge_b": "Carica batteria B",
-                "is_connected": "Collegato",
-                "times_charged": "Numero di ricariche",
-                "temp_descr": "Descrizione temperatura",
-                "temperature": "Temperatura",
-                "battery_grade_a": "Stato batteria A",
-                "battery_grade_b": "Stato batteria B",
+                "is_connected": "Batteria A inserita",
+                "times_charged": "Cicli di carica batteria A",
+                "temp_descr": "Stato temperatura batteria A",
+                "temperature": "Temperatura batteria A",
+                "battery_grade_a": "Salute batteria A",
+                "battery_grade_b": "Salute batteria B",
                 "current_speed": "Velocità attuale",
-                "scooter_connected": "Scooter collegato",
+                "scooter_connected": "Veicolo online",
                 "is_charging": "In carica",
                 "is_locked": "Bloccato",
-                "time_left": "Tempo rimanente",
+                "time_left": "Tempo di carica rimanente",
                 "estimated_mileage": "Autonomia stimata",
                 "centre_ctrl_batt": "Batteria centralina",
-                "hdp": "HDOP",
+                "hdp": "Precisione GPS (HDOP)",
                 "long": "Longitudine",
                 "lat": "Latitudine",
-                "distance": "Distanza",
-                "riding_time": "Tempo di guida",
-                "total_mileage": "Chilometraggio totale",
+                "distance": "Distanza viaggio in corso",
+                "riding_time": "Durata viaggio in corso",
+                "total_mileage": "Distanza totale",
                 "bind_days_count": "Giorni di utilizzo",
-                "last_track_start_time": "Ora di inizio ultimo percorso",
-                "last_track_end_time": "Ora di fine ultimo percorso",
-                "last_track_distance": "Distanza ultimo percorso",
-                "last_track_average_speed": "Velocità media ultimo percorso",
-                "last_track_riding_time": "Tempo di guida ultimo percorso",
-                "last_track_thumb": "Ultimo percorso"
+                "last_track_start_time": "Inizio ultimo viaggio",
+                "last_track_end_time": "Fine ultimo viaggio",
+                "last_track_distance": "Distanza ultimo viaggio",
+                "last_track_average_speed": "Velocità media ultimo viaggio",
+                "last_track_riding_time": "Durata ultimo viaggio",
+                "last_track_thumb": "Mappa ultimo viaggio"
             }
         }
     },

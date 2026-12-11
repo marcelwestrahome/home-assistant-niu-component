@@ -72,7 +72,9 @@ class NiuSensor(NiuCoordinatorEntity, SensorEntity):
         self._attr_translation_key = sensor_id
         self._attr_native_unit_of_measurement = unit or None
         self._attr_device_class = device_class if device_class != "none" else None
-        self._attr_icon = icon
+        # An empty icon lets Home Assistant pick the one that matches the
+        # device class and the current value, e.g. for battery levels.
+        self._attr_icon = icon or None
 
     @property
     def native_value(self):

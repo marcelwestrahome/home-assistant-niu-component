@@ -28,27 +28,27 @@
     "entity": {
         "camera": {
             "last_track": {
-                "name": "Dernier trajet"
+                "name": "Carte du dernier trajet"
             }
         },
         "sensor": {
             "battery_charge": {
-                "name": "Charge de la batterie"
+                "name": "Niveau de charge batterie"
             },
             "battery_charge_a": {
-                "name": "Charge de la batterie A"
+                "name": "Niveau de charge batterie A"
             },
             "battery_charge_b": {
-                "name": "Charge de la batterie B"
+                "name": "Niveau de charge batterie B"
             },
             "battery_grade": {
-                "name": "État de la batterie"
+                "name": "Santé batterie"
             },
             "battery_grade_a": {
-                "name": "État de la batterie A"
+                "name": "Santé batterie A"
             },
             "battery_grade_b": {
-                "name": "État de la batterie B"
+                "name": "Santé batterie B"
             },
             "bind_days_count": {
                 "name": "Jours d'utilisation"
@@ -60,19 +60,19 @@
                 "name": "Vitesse actuelle"
             },
             "distance": {
-                "name": "Distance"
+                "name": "Distance du trajet en cours"
             },
             "estimated_mileage": {
                 "name": "Autonomie estimée"
             },
             "hdp": {
-                "name": "HDOP"
+                "name": "Précision GPS (HDOP)"
             },
             "is_charging": {
                 "name": "En charge"
             },
             "is_connected": {
-                "name": "Connecté"
+                "name": "Batterie A installée"
             },
             "is_locked": {
                 "name": "Verrouillé"
@@ -84,13 +84,13 @@
                 "name": "Distance du dernier trajet"
             },
             "last_track_end_time": {
-                "name": "Heure de fin du dernier trajet"
+                "name": "Fin du dernier trajet"
             },
             "last_track_riding_time": {
-                "name": "Temps du dernier trajet"
+                "name": "Durée du dernier trajet"
             },
             "last_track_start_time": {
-                "name": "Heure de début du dernier trajet"
+                "name": "Début du dernier trajet"
             },
             "lat": {
                 "name": "Latitude"
@@ -99,59 +99,59 @@
                 "name": "Longitude"
             },
             "riding_time": {
-                "name": "Temps de conduite"
+                "name": "Durée du trajet en cours"
             },
             "scooter_connected": {
-                "name": "Scooter connecté"
+                "name": "Véhicule en ligne"
             },
             "temp_descr": {
-                "name": "Description de la température"
+                "name": "État de température batterie A"
             },
             "temperature": {
-                "name": "Température"
+                "name": "Température batterie A"
             },
             "time_left": {
-                "name": "Temps restant"
+                "name": "Temps de charge restant"
             },
             "times_charged": {
-                "name": "Nombre de charges"
+                "name": "Cycles de charge batterie A"
             },
             "total_mileage": {
-                "name": "Kilométrage total"
+                "name": "Distance totale"
             }
         }
     },
     "selector": {
         "sensors": {
             "options": {
-                "battery_charge_a": "Charge de la batterie A",
-                "battery_charge_b": "Charge de la batterie B",
-                "is_connected": "Connecté",
-                "times_charged": "Nombre de charges",
-                "temp_descr": "Description de la température",
-                "temperature": "Température",
-                "battery_grade_a": "État de la batterie A",
-                "battery_grade_b": "État de la batterie B",
+                "battery_charge_a": "Niveau de charge batterie A",
+                "battery_charge_b": "Niveau de charge batterie B",
+                "is_connected": "Batterie A installée",
+                "times_charged": "Cycles de charge batterie A",
+                "temp_descr": "État de température batterie A",
+                "temperature": "Température batterie A",
+                "battery_grade_a": "Santé batterie A",
+                "battery_grade_b": "Santé batterie B",
                 "current_speed": "Vitesse actuelle",
-                "scooter_connected": "Scooter connecté",
+                "scooter_connected": "Véhicule en ligne",
                 "is_charging": "En charge",
                 "is_locked": "Verrouillé",
-                "time_left": "Temps restant",
+                "time_left": "Temps de charge restant",
                 "estimated_mileage": "Autonomie estimée",
                 "centre_ctrl_batt": "Batterie de l'unité de contrôle",
-                "hdp": "HDOP",
+                "hdp": "Précision GPS (HDOP)",
                 "long": "Longitude",
                 "lat": "Latitude",
-                "distance": "Distance",
-                "riding_time": "Temps de conduite",
-                "total_mileage": "Kilométrage total",
+                "distance": "Distance du trajet en cours",
+                "riding_time": "Durée du trajet en cours",
+                "total_mileage": "Distance totale",
                 "bind_days_count": "Jours d'utilisation",
-                "last_track_start_time": "Heure de début du dernier trajet",
-                "last_track_end_time": "Heure de fin du dernier trajet",
+                "last_track_start_time": "Début du dernier trajet",
+                "last_track_end_time": "Fin du dernier trajet",
                 "last_track_distance": "Distance du dernier trajet",
                 "last_track_average_speed": "Vitesse moyenne du dernier trajet",
-                "last_track_riding_time": "Temps du dernier trajet",
-                "last_track_thumb": "Dernier trajet"
+                "last_track_riding_time": "Durée du dernier trajet",
+                "last_track_thumb": "Carte du dernier trajet"
             }
         }
     },

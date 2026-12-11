@@ -28,27 +28,27 @@
     "entity": {
         "camera": {
             "last_track": {
-                "name": "Laatste rit"
+                "name": "Kaart laatste rit"
             }
         },
         "sensor": {
             "battery_charge": {
-                "name": "Batterijlading"
+                "name": "Laadniveau batterij"
             },
             "battery_charge_a": {
-                "name": "Batterijlading A"
+                "name": "Laadniveau batterij A"
             },
             "battery_charge_b": {
-                "name": "Batterijlading B"
+                "name": "Laadniveau batterij B"
             },
             "battery_grade": {
-                "name": "Batterijstaat"
+                "name": "Batterijgezondheid"
             },
             "battery_grade_a": {
-                "name": "Batterijstaat A"
+                "name": "Batterijgezondheid A"
             },
             "battery_grade_b": {
-                "name": "Batterijstaat B"
+                "name": "Batterijgezondheid B"
             },
             "bind_days_count": {
                 "name": "Dagen in gebruik"
@@ -60,19 +60,19 @@
                 "name": "Huidige snelheid"
             },
             "distance": {
-                "name": "Afstand"
+                "name": "Afstand huidige rit"
             },
             "estimated_mileage": {
                 "name": "Geschatte actieradius"
             },
             "hdp": {
-                "name": "HDOP"
+                "name": "GPS-nauwkeurigheid (HDOP)"
             },
             "is_charging": {
                 "name": "Aan het laden"
             },
             "is_connected": {
-                "name": "Verbonden"
+                "name": "Batterij A geplaatst"
             },
             "is_locked": {
                 "name": "Vergrendeld"
@@ -84,13 +84,13 @@
                 "name": "Afstand laatste rit"
             },
             "last_track_end_time": {
-                "name": "Eindtijd laatste rit"
+                "name": "Einde laatste rit"
             },
             "last_track_riding_time": {
                 "name": "Rijtijd laatste rit"
             },
             "last_track_start_time": {
-                "name": "Starttijd laatste rit"
+                "name": "Begin laatste rit"
             },
             "lat": {
                 "name": "Breedtegraad"
@@ -99,59 +99,59 @@
                 "name": "Lengtegraad"
             },
             "riding_time": {
-                "name": "Rijtijd"
+                "name": "Rijtijd huidige rit"
             },
             "scooter_connected": {
-                "name": "Scooter verbonden"
+                "name": "Voertuig online"
             },
             "temp_descr": {
-                "name": "Temperatuurbeschrijving"
+                "name": "Temperatuurstatus batterij A"
             },
             "temperature": {
-                "name": "Temperatuur"
+                "name": "Temperatuur batterij A"
             },
             "time_left": {
-                "name": "Resterende tijd"
+                "name": "Resterende laadtijd"
             },
             "times_charged": {
-                "name": "Aantal laadsessies"
+                "name": "Laadcycli batterij A"
             },
             "total_mileage": {
-                "name": "Totale kilometerstand"
+                "name": "Totale afstand"
             }
         }
     },
     "selector": {
         "sensors": {
             "options": {
-                "battery_charge_a": "Batterijlading A",
-                "battery_charge_b": "Batterijlading B",
-                "is_connected": "Verbonden",
-                "times_charged": "Aantal laadsessies",
-                "temp_descr": "Temperatuurbeschrijving",
-                "temperature": "Temperatuur",
-                "battery_grade_a": "Batterijstaat A",
-                "battery_grade_b": "Batterijstaat B",
+                "battery_charge_a": "Laadniveau batterij A",
+                "battery_charge_b": "Laadniveau batterij B",
+                "is_connected": "Batterij A geplaatst",
+                "times_charged": "Laadcycli batterij A",
+                "temp_descr": "Temperatuurstatus batterij A",
+                "temperature": "Temperatuur batterij A",
+                "battery_grade_a": "Batterijgezondheid A",
+                "battery_grade_b": "Batterijgezondheid B",
                 "current_speed": "Huidige snelheid",
-                "scooter_connected": "Scooter verbonden",
+                "scooter_connected": "Voertuig online",
                 "is_charging": "Aan het laden",
                 "is_locked": "Vergrendeld",
-                "time_left": "Resterende tijd",
+                "time_left": "Resterende laadtijd",
                 "estimated_mileage": "Geschatte actieradius",
                 "centre_ctrl_batt": "Batterij regeleenheid",
-                "hdp": "HDOP",
+                "hdp": "GPS-nauwkeurigheid (HDOP)",
                 "long": "Lengtegraad",
                 "lat": "Breedtegraad",
-                "distance": "Afstand",
-                "riding_time": "Rijtijd",
-                "total_mileage": "Totale kilometerstand",
+                "distance": "Afstand huidige rit",
+                "riding_time": "Rijtijd huidige rit",
+                "total_mileage": "Totale afstand",
                 "bind_days_count": "Dagen in gebruik",
-                "last_track_start_time": "Starttijd laatste rit",
-                "last_track_end_time": "Eindtijd laatste rit",
+                "last_track_start_time": "Begin laatste rit",
+                "last_track_end_time": "Einde laatste rit",
                 "last_track_distance": "Afstand laatste rit",
                 "last_track_average_speed": "Gemiddelde snelheid laatste rit",
                 "last_track_riding_time": "Rijtijd laatste rit",
-                "last_track_thumb": "Laatste rit"
+                "last_track_thumb": "Kaart laatste rit"
             }
         }
     },
