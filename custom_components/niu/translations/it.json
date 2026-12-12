@@ -1,0 +1,159 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Il dispositivo è già configurato"
+        },
+        "error": {
+            "cannot_connect": "Impossibile connettersi a NIU. Riprova più tardi.",
+            "invalid_auth": "L'indirizzo email o la password non sono corretti.",
+            "invalid_scooter": "L'indice del veicolo selezionato non esiste.",
+            "unknown": "NIU ha restituito una risposta inattesa. Riprova più tardi."
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "username": "Email dell'account NIU",
+                    "password": "Password",
+                    "scooter_id": "Indice del veicolo",
+                    "sensors_selected": "Sensori"
+                },
+                "data_description": {
+                    "username": "Indirizzo email usato per accedere al tuo account NIU.",
+                    "scooter_id": "Posizione del veicolo nel tuo account NIU, contata da zero (0 seleziona il primo veicolo).",
+                    "sensors_selected": "Seleziona i sensori da aggiungere a Home Assistant."
+                }
+            }
+        }
+    },
+    "entity": {
+        "camera": {
+            "last_track": {
+                "name": "Mappa ultimo viaggio"
+            }
+        },
+        "sensor": {
+            "battery_charge": {
+                "name": "Carica batteria"
+            },
+            "battery_charge_a": {
+                "name": "Carica batteria A"
+            },
+            "battery_charge_b": {
+                "name": "Carica batteria B"
+            },
+            "battery_grade": {
+                "name": "Salute batteria"
+            },
+            "battery_grade_a": {
+                "name": "Salute batteria A"
+            },
+            "battery_grade_b": {
+                "name": "Salute batteria B"
+            },
+            "bind_days_count": {
+                "name": "Giorni di utilizzo"
+            },
+            "centre_ctrl_batt": {
+                "name": "Batteria centralina"
+            },
+            "current_speed": {
+                "name": "Velocità attuale"
+            },
+            "distance": {
+                "name": "Distanza viaggio in corso"
+            },
+            "estimated_mileage": {
+                "name": "Autonomia stimata"
+            },
+            "hdp": {
+                "name": "Precisione GPS (HDOP)"
+            },
+            "is_charging": {
+                "name": "In carica"
+            },
+            "is_connected": {
+                "name": "Batteria A inserita"
+            },
+            "is_locked": {
+                "name": "Bloccato"
+            },
+            "last_track_average_speed": {
+                "name": "Velocità media ultimo viaggio"
+            },
+            "last_track_distance": {
+                "name": "Distanza ultimo viaggio"
+            },
+            "last_track_end_time": {
+                "name": "Fine ultimo viaggio"
+            },
+            "last_track_riding_time": {
+                "name": "Durata ultimo viaggio"
+            },
+            "last_track_start_time": {
+                "name": "Inizio ultimo viaggio"
+            },
+            "lat": {
+                "name": "Latitudine"
+            },
+            "long": {
+                "name": "Longitudine"
+            },
+            "riding_time": {
+                "name": "Durata viaggio in corso"
+            },
+            "scooter_connected": {
+                "name": "Veicolo online"
+            },
+            "temp_descr": {
+                "name": "Stato temperatura batteria A"
+            },
+            "temperature": {
+                "name": "Temperatura batteria A"
+            },
+            "time_left": {
+                "name": "Tempo di carica rimanente"
+            },
+            "times_charged": {
+                "name": "Cicli di carica batteria A"
+            },
+            "total_mileage": {
+                "name": "Distanza totale"
+            }
+        }
+    },
+    "selector": {
+        "sensors": {
+            "options": {
+                "battery_charge_a": "Carica batteria A",
+                "battery_charge_b": "Carica batteria B",
+                "is_connected": "Batteria A inserita",
+                "times_charged": "Cicli di carica batteria A",
+                "temp_descr": "Stato temperatura batteria A",
+                "temperature": "Temperatura batteria A",
+                "battery_grade_a": "Salute batteria A",
+                "battery_grade_b": "Salute batteria B",
+                "current_speed": "Velocità attuale",
+                "scooter_connected": "Veicolo online",
+                "is_charging": "In carica",
+                "is_locked": "Bloccato",
+                "time_left": "Tempo di carica rimanente",
+                "estimated_mileage": "Autonomia stimata",
+                "centre_ctrl_batt": "Batteria centralina",
+                "hdp": "Precisione GPS (HDOP)",
+                "long": "Longitudine",
+                "lat": "Latitudine",
+                "distance": "Distanza viaggio in corso",
+                "riding_time": "Durata viaggio in corso",
+                "total_mileage": "Distanza totale",
+                "bind_days_count": "Giorni di utilizzo",
+                "last_track_start_time": "Inizio ultimo viaggio",
+                "last_track_end_time": "Fine ultimo viaggio",
+                "last_track_distance": "Distanza ultimo viaggio",
+                "last_track_average_speed": "Velocità media ultimo viaggio",
+                "last_track_riding_time": "Durata ultimo viaggio",
+                "last_track_thumb": "Mappa ultimo viaggio"
+            }
+        }
+    },
+    "title": "NIU"
+}

@@ -1,0 +1,159 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Apparaat is al geconfigureerd"
+        },
+        "error": {
+            "cannot_connect": "Kan geen verbinding maken met NIU. Probeer het later opnieuw.",
+            "invalid_auth": "Het e-mailadres of wachtwoord is onjuist.",
+            "invalid_scooter": "De geselecteerde voertuigindex bestaat niet.",
+            "unknown": "NIU gaf een onverwacht antwoord. Probeer het later opnieuw."
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "username": "E-mailadres van NIU-account",
+                    "password": "Wachtwoord",
+                    "scooter_id": "Voertuigindex",
+                    "sensors_selected": "Sensoren"
+                },
+                "data_description": {
+                    "username": "E-mailadres waarmee je inlogt op je NIU-account.",
+                    "scooter_id": "Positie van het voertuig in je NIU-account, beginnend bij nul (0 selecteert het eerste voertuig).",
+                    "sensors_selected": "Selecteer de sensoren die je aan Home Assistant wilt toevoegen."
+                }
+            }
+        }
+    },
+    "entity": {
+        "camera": {
+            "last_track": {
+                "name": "Kaart laatste rit"
+            }
+        },
+        "sensor": {
+            "battery_charge": {
+                "name": "Laadniveau batterij"
+            },
+            "battery_charge_a": {
+                "name": "Laadniveau batterij A"
+            },
+            "battery_charge_b": {
+                "name": "Laadniveau batterij B"
+            },
+            "battery_grade": {
+                "name": "Batterijgezondheid"
+            },
+            "battery_grade_a": {
+                "name": "Batterijgezondheid A"
+            },
+            "battery_grade_b": {
+                "name": "Batterijgezondheid B"
+            },
+            "bind_days_count": {
+                "name": "Dagen in gebruik"
+            },
+            "centre_ctrl_batt": {
+                "name": "Batterij regeleenheid"
+            },
+            "current_speed": {
+                "name": "Huidige snelheid"
+            },
+            "distance": {
+                "name": "Afstand huidige rit"
+            },
+            "estimated_mileage": {
+                "name": "Geschatte actieradius"
+            },
+            "hdp": {
+                "name": "GPS-nauwkeurigheid (HDOP)"
+            },
+            "is_charging": {
+                "name": "Aan het laden"
+            },
+            "is_connected": {
+                "name": "Batterij A geplaatst"
+            },
+            "is_locked": {
+                "name": "Vergrendeld"
+            },
+            "last_track_average_speed": {
+                "name": "Gemiddelde snelheid laatste rit"
+            },
+            "last_track_distance": {
+                "name": "Afstand laatste rit"
+            },
+            "last_track_end_time": {
+                "name": "Einde laatste rit"
+            },
+            "last_track_riding_time": {
+                "name": "Rijtijd laatste rit"
+            },
+            "last_track_start_time": {
+                "name": "Begin laatste rit"
+            },
+            "lat": {
+                "name": "Breedtegraad"
+            },
+            "long": {
+                "name": "Lengtegraad"
+            },
+            "riding_time": {
+                "name": "Rijtijd huidige rit"
+            },
+            "scooter_connected": {
+                "name": "Voertuig online"
+            },
+            "temp_descr": {
+                "name": "Temperatuurstatus batterij A"
+            },
+            "temperature": {
+                "name": "Temperatuur batterij A"
+            },
+            "time_left": {
+                "name": "Resterende laadtijd"
+            },
+            "times_charged": {
+                "name": "Laadcycli batterij A"
+            },
+            "total_mileage": {
+                "name": "Totale afstand"
+            }
+        }
+    },
+    "selector": {
+        "sensors": {
+            "options": {
+                "battery_charge_a": "Laadniveau batterij A",
+                "battery_charge_b": "Laadniveau batterij B",
+                "is_connected": "Batterij A geplaatst",
+                "times_charged": "Laadcycli batterij A",
+                "temp_descr": "Temperatuurstatus batterij A",
+                "temperature": "Temperatuur batterij A",
+                "battery_grade_a": "Batterijgezondheid A",
+                "battery_grade_b": "Batterijgezondheid B",
+                "current_speed": "Huidige snelheid",
+                "scooter_connected": "Voertuig online",
+                "is_charging": "Aan het laden",
+                "is_locked": "Vergrendeld",
+                "time_left": "Resterende laadtijd",
+                "estimated_mileage": "Geschatte actieradius",
+                "centre_ctrl_batt": "Batterij regeleenheid",
+                "hdp": "GPS-nauwkeurigheid (HDOP)",
+                "long": "Lengtegraad",
+                "lat": "Breedtegraad",
+                "distance": "Afstand huidige rit",
+                "riding_time": "Rijtijd huidige rit",
+                "total_mileage": "Totale afstand",
+                "bind_days_count": "Dagen in gebruik",
+                "last_track_start_time": "Begin laatste rit",
+                "last_track_end_time": "Einde laatste rit",
+                "last_track_distance": "Afstand laatste rit",
+                "last_track_average_speed": "Gemiddelde snelheid laatste rit",
+                "last_track_riding_time": "Rijtijd laatste rit",
+                "last_track_thumb": "Kaart laatste rit"
+            }
+        }
+    },
+    "title": "NIU"
+}
