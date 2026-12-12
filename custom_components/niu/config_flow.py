@@ -21,7 +21,6 @@ from .api import (
     NiuVehicleNotFoundError,
 )
 from .const import (
-    AVAILABLE_SENSORS,
     CONF_AUTH,
     CONF_PASSWORD,
     CONF_SCOOTER_ID,
@@ -29,6 +28,8 @@ from .const import (
     CONF_USERNAME,
     DEFAULT_SCOOTER_ID,
     DOMAIN,
+    SENSOR_SLUGS,
+    sensor_keys_from_slugs,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,11 +43,12 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
         vol.Required(CONF_SCOOTER_ID, default=DEFAULT_SCOOTER_ID): vol.All(
             vol.Coerce(int), vol.Range(min=0)
         ),
-        vol.Required(CONF_SENSORS, default=AVAILABLE_SENSORS): selector.SelectSelector(
+        vol.Required(CONF_SENSORS, default=SENSOR_SLUGS): selector.SelectSelector(
             selector.SelectSelectorConfig(
-                options=AVAILABLE_SENSORS,
+                options=SENSOR_SLUGS,
                 multiple=True,
                 mode=selector.SelectSelectorMode.LIST,
+                translation_key="sensors",
             ),
         ),
     }
@@ -99,7 +101,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             CONF_USERNAME: user_input[CONF_USERNAME],
                             CONF_PASSWORD: user_input[CONF_PASSWORD],
                             CONF_SCOOTER_ID: user_input[CONF_SCOOTER_ID],
-                            CONF_SENSORS: user_input[CONF_SENSORS],
+                            CONF_SENSORS: sensor_keys_from_slugs(
+                                user_input[CONF_SENSORS]
+                            ),
                         }
                     },
                 )

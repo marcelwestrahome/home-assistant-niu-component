@@ -266,3 +266,15 @@ SENSOR_TYPES["BatteryGrade"] = [
     "battery_grade",
     *SENSOR_TYPES["BatteryGradeA"][1:],
 ]
+
+# Home Assistant looks a picker option up as
+# selector.sensors.options.<option value>, and a translation key has to be a
+# slug, so the picker offers the sensor ids. The selection is stored under the
+# names above, which releases before translations already wrote to disk.
+SENSOR_SLUGS = [SENSOR_TYPES[sensor][0] for sensor in AVAILABLE_SENSORS]
+SENSOR_KEYS_BY_SLUG = {SENSOR_TYPES[sensor][0]: sensor for sensor in AVAILABLE_SENSORS}
+
+
+def sensor_keys_from_slugs(slugs: list[str]) -> list[str]:
+    """Turn picker values back into SENSOR_TYPES keys."""
+    return [SENSOR_KEYS_BY_SLUG.get(slug, slug) for slug in slugs]

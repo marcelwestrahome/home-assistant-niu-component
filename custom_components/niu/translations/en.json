@@ -25,5 +25,135 @@
             }
         }
     },
+    "entity": {
+        "camera": {
+            "last_track": {
+                "name": "Last track"
+            }
+        },
+        "sensor": {
+            "battery_charge": {
+                "name": "Battery charge"
+            },
+            "battery_charge_a": {
+                "name": "Battery charge A"
+            },
+            "battery_charge_b": {
+                "name": "Battery charge B"
+            },
+            "battery_grade": {
+                "name": "Battery grade"
+            },
+            "battery_grade_a": {
+                "name": "Battery grade A"
+            },
+            "battery_grade_b": {
+                "name": "Battery grade B"
+            },
+            "bind_days_count": {
+                "name": "Days in use"
+            },
+            "centre_ctrl_batt": {
+                "name": "Centre control battery"
+            },
+            "current_speed": {
+                "name": "Current speed"
+            },
+            "distance": {
+                "name": "Distance"
+            },
+            "estimated_mileage": {
+                "name": "Estimated mileage"
+            },
+            "hdp": {
+                "name": "HDOP"
+            },
+            "is_charging": {
+                "name": "Is charging"
+            },
+            "is_connected": {
+                "name": "Is connected"
+            },
+            "is_locked": {
+                "name": "Is locked"
+            },
+            "last_track_average_speed": {
+                "name": "Last track average speed"
+            },
+            "last_track_distance": {
+                "name": "Last track distance"
+            },
+            "last_track_end_time": {
+                "name": "Last track end time"
+            },
+            "last_track_riding_time": {
+                "name": "Last track riding time"
+            },
+            "last_track_start_time": {
+                "name": "Last track start time"
+            },
+            "lat": {
+                "name": "Latitude"
+            },
+            "long": {
+                "name": "Longitude"
+            },
+            "riding_time": {
+                "name": "Riding time"
+            },
+            "scooter_connected": {
+                "name": "Scooter connected"
+            },
+            "temp_descr": {
+                "name": "Temperature description"
+            },
+            "temperature": {
+                "name": "Temperature"
+            },
+            "time_left": {
+                "name": "Time left"
+            },
+            "times_charged": {
+                "name": "Times charged"
+            },
+            "total_mileage": {
+                "name": "Total mileage"
+            }
+        }
+    },
+    "selector": {
+        "sensors": {
+            "options": {
+                "battery_charge_a": "Battery charge A",
+                "battery_charge_b": "Battery charge B",
+                "is_connected": "Is connected",
+                "times_charged": "Times charged",
+                "temp_descr": "Temperature description",
+                "temperature": "Temperature",
+                "battery_grade_a": "Battery grade A",
+                "battery_grade_b": "Battery grade B",
+                "current_speed": "Current speed",
+                "scooter_connected": "Scooter connected",
+                "is_charging": "Is charging",
+                "is_locked": "Is locked",
+                "time_left": "Time left",
+                "estimated_mileage": "Estimated mileage",
+                "centre_ctrl_batt": "Centre control battery",
+                "hdp": "HDOP",
+                "long": "Longitude",
+                "lat": "Latitude",
+                "distance": "Distance",
+                "riding_time": "Riding time",
+                "total_mileage": "Total mileage",
+                "bind_days_count": "Days in use",
+                "last_track_start_time": "Last track start time",
+                "last_track_end_time": "Last track end time",
+                "last_track_distance": "Last track distance",
+                "last_track_average_speed": "Last track average speed",
+                "last_track_riding_time": "Last track riding time",
+                "last_track_thumb": "Last track"
+            }
+        }
+    },
     "title": "NIU"
 }

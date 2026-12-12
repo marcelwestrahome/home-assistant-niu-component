@@ -69,6 +69,24 @@ class ConfigFlowTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["title"], "NIU – Flotti")
         self.assertEqual(result["data"], {self.const.CONF_AUTH: self.user_input})
 
+    async def test_picker_values_are_stored_as_sensor_keys(self) -> None:
+        """The picker speaks slugs; the entry keeps the names the rest of the code uses."""
+        api = FakeApi()
+        self.user_input[self.const.CONF_SENSORS] = ["battery_charge_a", "current_speed"]
+
+        with patch.object(self.flow_module.NiuApi, "from_hass", return_value=api):
+            result = await self.flow.async_step_user(self.user_input)
+
+        stored = result["data"][self.const.CONF_AUTH][self.const.CONF_SENSORS]
+        self.assertEqual(stored, ["BatteryChargeA", "CurrentSpeed"])
+
+    async def test_a_selection_saved_before_translations_still_loads(self) -> None:
+        """An entry written by an older release keeps working unchanged."""
+        self.assertEqual(
+            self.const.sensor_keys_from_slugs(["BatteryChargeA", "CurrentSpeed"]),
+            ["BatteryChargeA", "CurrentSpeed"],
+        )
+
     async def test_api_failures_are_reported_precisely(self) -> None:
         """Authentication, transport, and vehicle errors need different messages."""
         failures = (

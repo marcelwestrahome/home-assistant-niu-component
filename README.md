@@ -19,6 +19,26 @@ With the thanks to pikka97 !!!
 ![config flow](images/config_flow_niu_integration.png)
 4. Enjoy your new NIU integration :-)
 
+## Languages
+
+Entity names, the config flow and the sensor picker are translated by Home
+Assistant, which follows the language set in each user's profile and falls back
+to English for anything it cannot find.
+
+Shipped languages: English, Italian, German, Dutch, Spanish, French.
+
+To add a language, copy `custom_components/niu/translations/en.json` to
+`custom_components/niu/translations/<language code>.json`, translate the values
+(leave every key untouched) and run the test suite:
+
+```bash
+python -m unittest discover -s tests/unit -p "test_*.py"
+```
+
+`tests/unit/test_translations.py` fails if a language is missing a string, if a
+sensor has no name, if the sensor picker does not cover every selectable sensor,
+or if a key is not lower-case snake case — hassfest rejects any other spelling.
+
 ## Known bugs
 
 some people had problems with this version please take the latest 1.o  versions

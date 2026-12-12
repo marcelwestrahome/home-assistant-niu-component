@@ -34,7 +34,6 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         entities.append(
             NiuSensor(
                 coordinator,
-                sensor,
                 sensor_config[0],
                 sensor_config[1],
                 sensor_config[2],
@@ -50,10 +49,11 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
 class NiuSensor(NiuCoordinatorEntity, SensorEntity):
     """A NIU sensor backed by the config entry's shared coordinator."""
 
+    _attr_has_entity_name = True
+
     def __init__(
         self,
         coordinator: NiuDataUpdateCoordinator,
-        name: str,
         sensor_id: str,
         unit: str,
         data_field: str,
@@ -67,7 +67,9 @@ class NiuSensor(NiuCoordinatorEntity, SensorEntity):
         self._data_field = data_field
         self._sensor_group = sensor_group
         self._attr_unique_id = f"sensor.niu_scooter_{api.sn}_{sensor_id}"
-        self._attr_name = f"NIU Scooter {api.sensor_prefix} {name}"
+        # The sensor id doubles as the translation key, so entity names come
+        # from translations/<language>.json instead of being hardcoded.
+        self._attr_translation_key = sensor_id
         self._attr_native_unit_of_measurement = unit or None
         self._attr_device_class = device_class if device_class != "none" else None
         self._attr_icon = icon
