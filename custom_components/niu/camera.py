@@ -125,14 +125,16 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
 class LastTrackCamera(NiuCoordinatorEntity, Camera):
     """Still-image camera showing the latest NIU track thumbnail."""
 
+    _attr_has_entity_name = True
+    _attr_translation_key = "last_track"
+
     def __init__(self, hass, coordinator: NiuDataUpdateCoordinator) -> None:
         NiuCoordinatorEntity.__init__(self, coordinator)
         Camera.__init__(self)
         self.hass = hass
         self._api = coordinator.data
-        self._attr_name = f"{self._api.sensor_prefix} Last Track Camera"
         # Preserve GenericCamera's previous identifier to avoid a duplicate entity.
-        self._attr_unique_id = self._attr_name
+        self._attr_unique_id = f"{self._api.sensor_prefix} Last Track Camera"
         self._attr_is_streaming = False
         self._last_url: str | None = None
         self._last_image: bytes | None = None

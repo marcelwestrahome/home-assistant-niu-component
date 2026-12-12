@@ -25,5 +25,151 @@
             }
         }
     },
+    "entity": {
+        "camera": {
+            "last_track": {
+                "name": "Last trip map"
+            }
+        },
+        "sensor": {
+            "battery_charge": {
+                "name": "Battery charge"
+            },
+            "battery_charge_a": {
+                "name": "Battery A charge"
+            },
+            "battery_charge_b": {
+                "name": "Battery B charge"
+            },
+            "battery_grade": {
+                "name": "Battery health"
+            },
+            "battery_grade_a": {
+                "name": "Battery A health"
+            },
+            "battery_grade_b": {
+                "name": "Battery B health"
+            },
+            "bind_days_count": {
+                "name": "Days in use"
+            },
+            "centre_ctrl_batt": {
+                "name": "Control unit battery"
+            },
+            "current_speed": {
+                "name": "Current speed"
+            },
+            "distance": {
+                "name": "Current trip distance"
+            },
+            "estimated_mileage": {
+                "name": "Estimated range"
+            },
+            "hdp": {
+                "name": "GPS accuracy (HDOP)"
+            },
+            "is_charging": {
+                "name": "Charging"
+            },
+            "is_connected": {
+                "name": "Battery A fitted"
+            },
+            "is_connected_b": {
+                "name": "Battery B fitted"
+            },
+            "is_locked": {
+                "name": "Locked"
+            },
+            "last_track_average_speed": {
+                "name": "Last trip average speed"
+            },
+            "last_track_distance": {
+                "name": "Last trip distance"
+            },
+            "last_track_end_time": {
+                "name": "Last trip end"
+            },
+            "last_track_riding_time": {
+                "name": "Last trip riding time"
+            },
+            "last_track_start_time": {
+                "name": "Last trip start"
+            },
+            "lat": {
+                "name": "Latitude"
+            },
+            "long": {
+                "name": "Longitude"
+            },
+            "riding_time": {
+                "name": "Current trip riding time"
+            },
+            "scooter_connected": {
+                "name": "Vehicle online"
+            },
+            "temp_descr": {
+                "name": "Battery A temperature status"
+            },
+            "temp_descr_b": {
+                "name": "Battery B temperature status"
+            },
+            "temperature": {
+                "name": "Battery A temperature"
+            },
+            "temperature_b": {
+                "name": "Battery B temperature"
+            },
+            "time_left": {
+                "name": "Charging time remaining"
+            },
+            "times_charged": {
+                "name": "Battery A charge cycles"
+            },
+            "times_charged_b": {
+                "name": "Battery B charge cycles"
+            },
+            "total_mileage": {
+                "name": "Total distance"
+            }
+        }
+    },
+    "selector": {
+        "sensors": {
+            "options": {
+                "battery_charge_a": "Battery A charge",
+                "battery_charge_b": "Battery B charge",
+                "is_connected": "Battery A fitted",
+                "is_connected_b": "Battery B fitted",
+                "times_charged": "Battery A charge cycles",
+                "times_charged_b": "Battery B charge cycles",
+                "temp_descr": "Battery A temperature status",
+                "temp_descr_b": "Battery B temperature status",
+                "temperature": "Battery A temperature",
+                "temperature_b": "Battery B temperature",
+                "battery_grade_a": "Battery A health",
+                "battery_grade_b": "Battery B health",
+                "current_speed": "Current speed",
+                "scooter_connected": "Vehicle online",
+                "is_charging": "Charging",
+                "is_locked": "Locked",
+                "time_left": "Charging time remaining",
+                "estimated_mileage": "Estimated range",
+                "centre_ctrl_batt": "Control unit battery",
+                "hdp": "GPS accuracy (HDOP)",
+                "long": "Longitude",
+                "lat": "Latitude",
+                "distance": "Current trip distance",
+                "riding_time": "Current trip riding time",
+                "total_mileage": "Total distance",
+                "bind_days_count": "Days in use",
+                "last_track_start_time": "Last trip start",
+                "last_track_end_time": "Last trip end",
+                "last_track_distance": "Last trip distance",
+                "last_track_average_speed": "Last trip average speed",
+                "last_track_riding_time": "Last trip riding time",
+                "last_track_thumb": "Last trip map"
+            }
+        }
+    },
     "title": "NIU"
 }

@@ -23,9 +23,10 @@ class FakeApi:
     sn = "TEST-SN"
     sensor_prefix = "MQi"
 
-    def __init__(self) -> None:
+    def __init__(self, second_battery: bool = True) -> None:
         self.updateBat = Mock()
         self.updateMoto = Mock()
+        self.second_battery = second_battery
 
     def getDataBatA(self, field):
         return {"batteryCharging": 81}.get(field)
@@ -49,7 +50,7 @@ class FakeApi:
         return None
 
     def hasSecondBattery(self):
-        return True
+        return self.second_battery
 
 
 class FakeCoordinator:
@@ -104,7 +105,6 @@ class EntityTest(unittest.IsolatedAsyncioTestCase):
         """Reading multiple sensors must not cause duplicate network requests."""
         sensor_a = self.sensor_module.NiuSensor(
             self.coordinator,
-            "BatteryChargeA",
             "battery_charge_a",
             "%",
             "batteryCharging",
@@ -114,7 +114,6 @@ class EntityTest(unittest.IsolatedAsyncioTestCase):
         )
         sensor_b = self.sensor_module.NiuSensor(
             self.coordinator,
-            "BatteryChargeB",
             "battery_charge_b",
             "%",
             "batteryCharging",
@@ -133,7 +132,118 @@ class EntityTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(sensor_a._attr_device_info["model"], str)
         self.assertEqual(sensor_a._attr_device_info, sensor_b._attr_device_info)
 
-    async def test_legacy_battery_entities_keep_names_and_unique_ids(self) -> None:
+    def test_both_battery_compartments_expose_the_same_fields(self) -> None:
+        """Every compartment A reading must have a compartment B counterpart."""
+        fields = {group: set() for group in ("BAT", "BAT2")}
+        for config in self.const.SENSOR_TYPES.values():
+            data_field, group = config[2], config[3]
+            if group in fields:
+                fields[group].add(data_field)
+
+        self.assertEqual(fields["BAT"], fields["BAT2"])
+        self.assertIn("isConnected", fields["BAT2"])
+
+    def test_compartment_b_sensors_are_selectable(self) -> None:
+        """The picker must offer the compartment B sensors as well."""
+        for sensor in (
+            "IsconnectedB",
+            "TimesChargedB",
+            "temperatureDescB",
+            "TemperatureB",
+        ):
+            self.assertIn(sensor, self.const.AVAILABLE_SENSORS)
+            self.assertEqual(self.const.SENSOR_TYPES[sensor][3], "BAT2")
+
+    def test_compartment_b_is_unavailable_on_single_battery_scooters(self) -> None:
+        """Scooters with one compartment must not report invented B readings."""
+        single = FakeApi(second_battery=False)
+        coordinator = FakeCoordinator(single)
+        sensor_b = self.sensor_module.NiuSensor(
+            coordinator,
+            "is_connected_b",
+            "",
+            "isConnected",
+            self.const.SENSOR_TYPE_BAT2,
+            "none",
+            "mdi:battery-check",
+        )
+        sensor_a = self.sensor_module.NiuSensor(
+            coordinator,
+            "is_connected",
+            "",
+            "isConnected",
+            self.const.SENSOR_TYPE_BAT,
+            "none",
+            "mdi:battery-check",
+        )
+
+        self.assertFalse(sensor_b.available)
+        self.assertTrue(sensor_a.available)
+
+    def test_compartment_b_is_available_with_a_second_battery(self) -> None:
+        """A scooter with two compartments keeps its B sensors usable."""
+        sensor_b = self.sensor_module.NiuSensor(
+            self.coordinator,
+            "battery_charge_b",
+            "%",
+            "batteryCharging",
+            self.const.SENSOR_TYPE_BAT2,
+            "battery",
+            "",
+        )
+
+        self.assertTrue(sensor_b.available)
+        self.assertEqual(sensor_b.native_value, 74)
+
+    def test_sensors_avoid_binary_sensor_device_classes(self) -> None:
+        """Classes such as connectivity and lock are invalid for a sensor."""
+        binary_only = {
+            "battery_charging",
+            "connectivity",
+            "lock",
+            "plug",
+            "power",
+            "presence",
+            "problem",
+        }
+        for sensor, config in self.const.SENSOR_TYPES.items():
+            with self.subTest(sensor=sensor):
+                self.assertNotIn(config[4], binary_only)
+
+    def test_empty_icon_lets_home_assistant_choose(self) -> None:
+        """A battery level must show the icon matching its own value."""
+        sensor_config = self.const.SENSOR_TYPES["BatteryChargeA"]
+        sensor = self.sensor_module.NiuSensor(
+            self.coordinator,
+            sensor_config[0],
+            sensor_config[1],
+            sensor_config[2],
+            sensor_config[3],
+            sensor_config[4],
+            sensor_config[5],
+        )
+
+        self.assertEqual(sensor._attr_device_class, "battery")
+        self.assertIsNone(sensor._attr_icon)
+
+    def test_entities_take_their_names_from_the_translation_files(self) -> None:
+        """Names must be resolved by Home Assistant, not built in code."""
+        sensor_config = self.const.SENSOR_TYPES["ScooterConnected"]
+        sensor = self.sensor_module.NiuSensor(
+            self.coordinator,
+            sensor_config[0],
+            sensor_config[1],
+            sensor_config[2],
+            sensor_config[3],
+            sensor_config[4],
+            sensor_config[5],
+        )
+
+        self.assertTrue(sensor._attr_has_entity_name)
+        self.assertEqual(sensor._attr_translation_key, "scooter_connected")
+        self.assertIsNone(getattr(sensor, "_attr_name", None))
+
+    async def test_legacy_battery_entities_keep_their_unique_ids(self) -> None:
         """Reloading an old config entry must restore its original entities."""
         entry = types.SimpleNamespace(
             entry_id="entry-1",
@@ -152,8 +262,8 @@ class EntityTest(unittest.IsolatedAsyncioTestCase):
 
         entities = async_add_entities.call_args.args[0]
         self.assertEqual(
-            [entity._attr_name for entity in entities],
-            ["NIU Scooter MQi BatteryCharge", "NIU Scooter MQi BatteryGrade"],
+            [entity._attr_translation_key for entity in entities],
+            ["battery_charge", "battery_grade"],
         )
         self.assertEqual(
             [entity._attr_unique_id for entity in entities],
@@ -169,7 +279,6 @@ class EntityTest(unittest.IsolatedAsyncioTestCase):
         sensor_config = self.const.SENSOR_TYPES["IsCharging"]
         sensor = self.sensor_module.NiuSensor(
             self.coordinator,
-            "IsCharging",
             sensor_config[0],
             sensor_config[1],
             sensor_config[2],

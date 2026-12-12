@@ -30,9 +30,13 @@ AVAILABLE_SENSORS = [
     "BatteryChargeA",
     "BatteryChargeB",
     "Isconnected",
+    "IsconnectedB",
     "TimesCharged",
+    "TimesChargedB",
     "temperatureDesc",
+    "temperatureDescB",
     "Temperature",
+    "TemperatureB",
     "BatteryGradeA",
     "BatteryGradeB",
     "CurrentSpeed",
@@ -63,7 +67,7 @@ SENSOR_TYPES = {
         "batteryCharging",
         SENSOR_TYPE_BAT,
         "battery",
-        "mdi:battery-charging-50",
+        "",
     ],
     "BatteryChargeB": [
         "battery_charge_b",
@@ -71,15 +75,23 @@ SENSOR_TYPES = {
         "batteryCharging",
         SENSOR_TYPE_BAT2,
         "battery",
-        "mdi:battery-charging-50",
+        "",
     ],
     "Isconnected": [
         "is_connected",
         "",
         "isConnected",
         SENSOR_TYPE_BAT,
-        "connectivity",
-        "mdi:connection",
+        "none",
+        "mdi:battery-check",
+    ],
+    "IsconnectedB": [
+        "is_connected_b",
+        "",
+        "isConnected",
+        SENSOR_TYPE_BAT2,
+        "none",
+        "mdi:battery-check",
     ],
     "TimesCharged": [
         "times_charged",
@@ -87,7 +99,15 @@ SENSOR_TYPES = {
         "chargedTimes",
         SENSOR_TYPE_BAT,
         "none",
-        "mdi:battery-charging-wireless",
+        "mdi:counter",
+    ],
+    "TimesChargedB": [
+        "times_charged_b",
+        "x",
+        "chargedTimes",
+        SENSOR_TYPE_BAT2,
+        "none",
+        "mdi:counter",
     ],
     "temperatureDesc": [
         "temp_descr",
@@ -95,7 +115,15 @@ SENSOR_TYPES = {
         "temperatureDesc",
         SENSOR_TYPE_BAT,
         "none",
-        "mdi:thermometer-alert",
+        "mdi:thermometer-lines",
+    ],
+    "temperatureDescB": [
+        "temp_descr_b",
+        "",
+        "temperatureDesc",
+        SENSOR_TYPE_BAT2,
+        "none",
+        "mdi:thermometer-lines",
     ],
     "Temperature": [
         "temperature",
@@ -105,21 +133,29 @@ SENSOR_TYPES = {
         "temperature",
         "mdi:thermometer",
     ],
+    "TemperatureB": [
+        "temperature_b",
+        "°C",
+        "temperature",
+        SENSOR_TYPE_BAT2,
+        "temperature",
+        "mdi:thermometer",
+    ],
     "BatteryGradeA": [
         "battery_grade_a",
         "%",
         "gradeBattery",
         SENSOR_TYPE_BAT,
-        "battery",
-        "mdi:car-battery",
+        "none",
+        "mdi:battery-heart-variant",
     ],
     "BatteryGradeB": [
         "battery_grade_b",
         "%",
         "gradeBattery",
         SENSOR_TYPE_BAT2,
-        "battery",
-        "mdi:car-battery",
+        "none",
+        "mdi:battery-heart-variant",
     ],
     "CurrentSpeed": [
         "current_speed",
@@ -134,8 +170,8 @@ SENSOR_TYPES = {
         "",
         "isConnected",
         SENSOR_TYPE_MOTO,
-        "connectivity",
-        "mdi:motorbike-electric",
+        "none",
+        "mdi:signal",
     ],
     "IsCharging": [
         "is_charging",
@@ -145,14 +181,14 @@ SENSOR_TYPES = {
         "none",
         "mdi:battery-charging",
     ],
-    "IsLocked": ["is_locked", "", "lockStatus", SENSOR_TYPE_MOTO, "lock", "mdi:lock"],
+    "IsLocked": ["is_locked", "", "lockStatus", SENSOR_TYPE_MOTO, "none", "mdi:lock"],
     "TimeLeft": [
         "time_left",
         "h",
         "leftTime",
         SENSOR_TYPE_MOTO,
         "none",
-        "mdi:av-timer",
+        "mdi:battery-clock",
     ],
     "EstimatedMileage": [
         "estimated_mileage",
@@ -168,11 +204,11 @@ SENSOR_TYPES = {
         "centreCtrlBattery",
         SENSOR_TYPE_MOTO,
         "battery",
-        "mdi:car-cruise-control",
+        "mdi:car-battery",
     ],
-    "HDOP": ["hdp", "", "hdop", SENSOR_TYPE_MOTO, "none", "mdi:map-marker"],
-    "Longitude": ["long", "", "lng", SENSOR_TYPE_POS, "none", "mdi:map-marker"],
-    "Latitude": ["lat", "", "lat", SENSOR_TYPE_POS, "none", "mdi:map-marker"],
+    "HDOP": ["hdp", "", "hdop", SENSOR_TYPE_MOTO, "none", "mdi:crosshairs-gps"],
+    "Longitude": ["long", "", "lng", SENSOR_TYPE_POS, "none", "mdi:longitude"],
+    "Latitude": ["lat", "", "lat", SENSOR_TYPE_POS, "none", "mdi:latitude"],
     "Distance": [
         "distance",
         "m",
@@ -195,7 +231,7 @@ SENSOR_TYPES = {
         "totalMileage",
         SENSOR_TYPE_OVERALL,
         "none",
-        "mdi:map-marker-distance",
+        "mdi:road-variant",
     ],
     "DaysInUse": [
         "bind_days_count",
@@ -235,7 +271,7 @@ SENSOR_TYPES = {
         "avespeed",
         SENSOR_TYPE_TRACK,
         "none",
-        "mdi:speedometer",
+        "mdi:speedometer-medium",
     ],
     "LastTrackRidingtime": [
         "last_track_riding_time",
@@ -266,3 +302,15 @@ SENSOR_TYPES["BatteryGrade"] = [
     "battery_grade",
     *SENSOR_TYPES["BatteryGradeA"][1:],
 ]
+
+# Home Assistant looks a picker option up as
+# selector.sensors.options.<option value>, and a translation key has to be a
+# slug, so the picker offers the sensor ids. The selection is stored under the
+# names above, which releases before translations already wrote to disk.
+SENSOR_SLUGS = [SENSOR_TYPES[sensor][0] for sensor in AVAILABLE_SENSORS]
+SENSOR_KEYS_BY_SLUG = {SENSOR_TYPES[sensor][0]: sensor for sensor in AVAILABLE_SENSORS}
+
+
+def sensor_keys_from_slugs(slugs: list[str]) -> list[str]:
+    """Turn picker values back into SENSOR_TYPES keys."""
+    return [SENSOR_KEYS_BY_SLUG.get(slug, slug) for slug in slugs]
