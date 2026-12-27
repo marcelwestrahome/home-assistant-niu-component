@@ -324,6 +324,57 @@ class NiuApiTest(unittest.TestCase):
 
         self.assertIs(self.api.dataBat, previous_data)
 
+    def test_battery_uses_v5_endpoint_and_keeps_the_entity_layout(self) -> None:
+        self.set_authenticated()
+        self.api.sn = "SN1"
+        reply = FakeResponse(
+            200,
+            {
+                "status": 0,
+                "data": {
+                    "batteryA": {
+                        "bms_id": "a",
+                        "is_connected": True,
+                        "battery_charging": 70,
+                        "battery_cycle": "19",
+                        "battery_temperature": 11,
+                        "temperature_desc": "normal",
+                    },
+                    "batteryB": {"is_connected": False, "battery_charging": ""},
+                },
+            }
+        )
+
+        get = api_module.requests.get
+        get.return_value = reply
+        with patch.object(api_module, "monotonic", return_value=0):
+            self.api.updateBat()
+
+        self.assertTrue(
+            get.call_args.args[0].endswith("/v5/service/battery/get_battery_info")
+        )
+        self.assertEqual(get.call_args.kwargs["params"]["sn"], "SN1")
+        self.assertEqual(self.api.getDataBatA("batteryCharging"), 70)
+        self.assertEqual(self.api.getDataBatA("chargedTimes"), "19")
+        self.assertIsNone(self.api.getDataBatA("gradeBattery"))
+        self.assertIs(self.api.getDataBatB("isConnected"), False)
+        self.assertIsNone(self.api.getDataBatB("batteryCharging"))
+        self.assertTrue(self.api.hasSecondBattery())
+
+    def test_totals_are_posted_as_json_to_v5(self) -> None:
+        self.set_authenticated()
+        self.api.sn = "SN1"
+        post = api_module.requests.post
+        post.return_value = FakeResponse(
+            200, {"status": 0, "data": {"totalMileage": 1.5}}
+        )
+        with patch.object(api_module, "monotonic", return_value=0):
+            self.api.updateMotoInfo()
+
+        self.assertTrue(post.call_args.args[0].endswith("/v5/motor/overallTally"))
+        self.assertEqual(post.call_args.kwargs["json"], {"sn": "SN1"})
+        self.assertEqual(self.api.getDataOverall("totalMileage"), 1.5)
+
     def test_getters_tolerate_missing_or_malformed_cached_data(self) -> None:
         """Partial NIU payloads should make entities unavailable, not crash them."""
         self.api.dataBat = {"data": {"batteries": None}}
