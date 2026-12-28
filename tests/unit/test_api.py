@@ -339,8 +339,13 @@ class NiuApiTest(unittest.TestCase):
                         "battery_cycle": "19",
                         "battery_temperature": 11,
                         "temperature_desc": "normal",
+                        "bms_soh_rt": "98.1",
                     },
-                    "batteryB": {"is_connected": False, "battery_charging": ""},
+                    "batteryB": {
+                        "is_connected": False,
+                        "battery_charging": "",
+                        "bms_soh_rt": "",
+                    },
                 },
             }
         )
@@ -356,9 +361,10 @@ class NiuApiTest(unittest.TestCase):
         self.assertEqual(get.call_args.kwargs["params"]["sn"], "SN1")
         self.assertEqual(self.api.getDataBatA("batteryCharging"), 70)
         self.assertEqual(self.api.getDataBatA("chargedTimes"), "19")
-        self.assertIsNone(self.api.getDataBatA("gradeBattery"))
+        self.assertEqual(self.api.getDataBatA("gradeBattery"), "98.1")
         self.assertIs(self.api.getDataBatB("isConnected"), False)
         self.assertIsNone(self.api.getDataBatB("batteryCharging"))
+        self.assertIsNone(self.api.getDataBatB("gradeBattery"))
         self.assertTrue(self.api.hasSecondBattery())
 
     def test_totals_are_posted_as_json_to_v5(self) -> None:

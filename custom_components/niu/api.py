@@ -84,6 +84,7 @@ class NiuVehicleNotFoundError(NiuApiError):
 # Fields of the v5 battery reply, mapped to the names the entities read.
 BATTERY_FIELDS = {
     "bmsId": "bms_id",
+    "gradeBattery": "bms_soh_rt",
     "isConnected": "is_connected",
     "batteryCharging": "battery_charging",
     "chargedTimes": "battery_cycle",
@@ -93,10 +94,7 @@ BATTERY_FIELDS = {
 
 
 def _normalize_battery(payload: dict[str, Any]) -> dict[str, Any]:
-    """Turn a v5 battery reply into the compartment layout the entities read.
-
-    The v5 reply carries no battery grade, so those sensors stay unknown.
-    """
+    """Turn a v5 battery reply into the compartment layout the entities read."""
     data = payload.get("data")
     compartments = {}
     for source, target in (
