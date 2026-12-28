@@ -81,6 +81,39 @@ class NiuVehicleNotFoundError(NiuApiError):
         self.scooter_id = scooter_id
 
 
+# Fields of the v5 battery reply, mapped to the names the entities read.
+BATTERY_FIELDS = {
+    "bmsId": "bms_id",
+    "gradeBattery": "bms_soh_rt",
+    "isConnected": "is_connected",
+    "batteryCharging": "battery_charging",
+    "chargedTimes": "battery_cycle",
+    "temperature": "battery_temperature",
+    "temperatureDesc": "temperature_desc",
+}
+
+
+def _normalize_battery(payload: dict[str, Any]) -> dict[str, Any]:
+    """Turn a v5 battery reply into the compartment layout the entities read."""
+    data = payload.get("data")
+    compartments = {}
+    for source, target in (
+        ("batteryA", "compartmentA"),
+        ("batteryB", "compartmentB"),
+    ):
+        battery = data.get(source) if isinstance(data, dict) else None
+        if not isinstance(battery, dict):
+            continue
+        # NIU sends "" for unknown values, which numeric sensors reject.
+        compartments[target] = {
+            field: None if battery.get(key) == "" else battery.get(key)
+            for field, key in BATTERY_FIELDS.items()
+        }
+    if not compartments:
+        raise NiuResponseError("NIU battery reply has an unexpected format")
+    return {"data": {"batteries": compartments}}
+
+
 class NiuApi:
     def __init__(
         self,
@@ -373,9 +406,8 @@ class NiuApi:
         self,
         path,
     ):
-        headers = {"Accept-Language": self.language}
         return self._authenticated_request(
-            "POST", path, headers=headers, data={"sn": self.sn}
+            "POST", path, headers=self._locale_headers(), json={"sn": self.sn}
         )
 
     def post_info_track(self, path):
@@ -466,10 +498,19 @@ class NiuApi:
             return thumburl
         return value
 
+    def get_battery_info(self):
+        params = {"sn": self.sn, "mileageType": "KM", "newFlag": "1"}
+        return self._authenticated_request(
+            "GET",
+            MOTOR_BATTERY_API_URI,
+            headers=self._locale_headers(),
+            params=params,
+        )
+
     def updateBat(self):
-        result = self.get_info(MOTOR_BATTERY_API_URI)
+        result = self.get_battery_info()
         if result is not None:
-            self.dataBat = result
+            self.dataBat = _normalize_battery(result)
 
     def updateMoto(self):
         result = self.get_info(MOTOR_INDEX_API_URI)
