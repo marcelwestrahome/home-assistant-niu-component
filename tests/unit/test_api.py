@@ -464,6 +464,37 @@ class NiuApiTest(unittest.TestCase):
         self.assertIs(self.api.getDataBatA("isConnected"), True)
         self.assertEqual(self.api.getDataBatA("gradeBattery"), "99")
 
+    def test_password_login_splits_international_phone_number_with_country_code(self) -> None:
+        """International phone usernames should send countryCode and national number."""
+        cases = [
+            ("+49 176 12345678", "17612345678", "49"),
+            ("0049 (0)176-12345678", "17612345678", "49"),
+            ("+44 7700 900123", "7700900123", "44"),
+            ("+1 415 555 2671", "4155552671", "1"),
+            ("+352 621 123456", "621123456", "352"),
+        ]
+        for raw, expected_account, expected_cc in cases:
+            with self.subTest(raw=raw):
+                api = api_module.NiuApi(raw, "secret", 0)
+                api_module.requests.post.reset_mock()
+                api_module.requests.post.return_value = token_response("tok-1")
+                with patch.object(api_module, "monotonic", return_value=0):
+                    api.get_token()
+                payload = api_module.requests.post.call_args.kwargs["data"]
+                self.assertEqual(payload["account"], expected_account)
+                self.assertEqual(payload["countryCode"], expected_cc)
+
+    def test_password_login_keeps_email_without_country_code(self) -> None:
+        """Email usernames must not set countryCode."""
+        api = api_module.NiuApi("user@example.com", "secret", 0)
+        api_module.requests.post.reset_mock()
+        api_module.requests.post.return_value = token_response("tok-2")
+        with patch.object(api_module, "monotonic", return_value=0):
+            api.get_token()
+        payload = api_module.requests.post.call_args.kwargs["data"]
+        self.assertEqual(payload["account"], "user@example.com")
+        self.assertNotIn("countryCode", payload)
+
 
 if __name__ == "__main__":
     unittest.main()
