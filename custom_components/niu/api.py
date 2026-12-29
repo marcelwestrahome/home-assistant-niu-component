@@ -392,23 +392,52 @@ class NiuApi:
             json={"index": "0", "pagesize": 10, "sn": self.sn},
         )
 
-    def getDataBatA(self, id_field):
+    def _get_bat_field(self, compartment: str, id_field: str) -> Any:
+        bat_comp = None
+        moto_comp = None
         try:
-            return self.dataBat["data"]["batteries"]["compartmentA"][id_field]
+            bat_comp = self.dataBat["data"]["batteries"][compartment]
         except (KeyError, TypeError):
-            return None
+            pass
+        try:
+            moto_comp = self.dataMoto["data"]["batteries"][compartment]
+        except (KeyError, TypeError):
+            pass
+
+        # Shared/non-owner NIU accounts and some models return empty bmsId/nulls
+        # in dataBat while dataMoto carries live battery telemetry.
+        if (
+            isinstance(moto_comp, dict)
+            and id_field in moto_comp
+            and moto_comp[id_field] not in (None, "")
+            and (
+                not isinstance(bat_comp, dict)
+                or not bat_comp.get("bmsId")
+                or bat_comp.get(id_field) in (None, "")
+            )
+        ):
+            return moto_comp[id_field]
+
+        if isinstance(bat_comp, dict) and id_field in bat_comp:
+            return bat_comp[id_field]
+        return None
+
+    def getDataBatA(self, id_field):
+        return self._get_bat_field("compartmentA", id_field)
 
     def hasSecondBattery(self):
         try:
-            return "compartmentB" in self.dataBat["data"]["batteries"]
+            if "compartmentB" in self.dataBat["data"]["batteries"]:
+                return True
+        except (KeyError, TypeError):
+            pass
+        try:
+            return "compartmentB" in self.dataMoto["data"]["batteries"]
         except (KeyError, TypeError):
             return False
 
     def getDataBatB(self, id_field):
-        try:
-            return self.dataBat["data"]["batteries"]["compartmentB"][id_field]
-        except (KeyError, TypeError):
-            return None
+        return self._get_bat_field("compartmentB", id_field)
 
     def getDataMoto(self, id_field):
         try:

@@ -390,6 +390,80 @@ class NiuApiTest(unittest.TestCase):
         self.assertEqual(headers["Accept-Language"], "zh-CN")
         self.assertIn("clientIdentifier=Domestic", headers["user-agent"])
 
+    def test_battery_getters_fall_back_to_data_moto_when_data_bat_is_empty(self) -> None:
+        """Shared accounts with empty dataBat should fall back to dataMoto battery fields."""
+        self.api.dataBat = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {
+                        "bmsId": "",
+                        "isConnected": False,
+                        "batteryCharging": None,
+                        "gradeBattery": "",
+                        "chargedTimes": None,
+                        "temperature": 12,
+                    }
+                }
+            }
+        }
+        self.api.dataMoto = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {
+                        "bmsId": "BMS-123",
+                        "isConnected": True,
+                        "batteryCharging": 80,
+                        "gradeBattery": "100",
+                    },
+                    "compartmentB": {
+                        "bmsId": "BMS-456",
+                        "isConnected": True,
+                        "batteryCharging": 65,
+                        "gradeBattery": "98",
+                    },
+                }
+            }
+        }
+
+        self.assertEqual(self.api.getDataBatA("batteryCharging"), 80)
+        self.assertIs(self.api.getDataBatA("isConnected"), True)
+        self.assertEqual(self.api.getDataBatA("gradeBattery"), "100")
+        self.assertEqual(self.api.getDataBatA("temperature"), 12)
+        self.assertIsNone(self.api.getDataBatA("chargedTimes"))
+        self.assertTrue(self.api.hasSecondBattery())
+        self.assertEqual(self.api.getDataBatB("batteryCharging"), 65)
+
+    def test_battery_getters_prefer_data_bat_when_populated(self) -> None:
+        """Populated dataBat responses must remain authoritative over dataMoto."""
+        self.api.dataBat = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {
+                        "bmsId": "BMS-123",
+                        "isConnected": True,
+                        "batteryCharging": 92,
+                        "gradeBattery": "99",
+                    }
+                }
+            }
+        }
+        self.api.dataMoto = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {
+                        "bmsId": "BMS-123",
+                        "isConnected": False,
+                        "batteryCharging": 80,
+                        "gradeBattery": "95",
+                    }
+                }
+            }
+        }
+
+        self.assertEqual(self.api.getDataBatA("batteryCharging"), 92)
+        self.assertIs(self.api.getDataBatA("isConnected"), True)
+        self.assertEqual(self.api.getDataBatA("gradeBattery"), "99")
+
 
 if __name__ == "__main__":
     unittest.main()
