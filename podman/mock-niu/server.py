@@ -25,27 +25,25 @@ TOKEN_RESPONSE = {
 VEHICLES = {
     "LOCAL-NIU-001": {
         "scooter_name": "Mock NIU One",
-        "/v3/motor_data/battery_info": {
-            "batteries": {
-                "compartmentA": {
-                    "bmsId": "MOCK-BMS-A1",
-                    "batteryCharging": 78,
-                    "isConnected": True,
-                    "chargedTimes": 42,
-                    "temperatureDesc": "Normal",
-                    "temperature": 21,
-                    "gradeBattery": 96,
-                },
-                "compartmentB": {
-                    "bmsId": "MOCK-BMS-B1",
-                    "batteryCharging": 64,
-                    "isConnected": True,
-                    "chargedTimes": 39,
-                    "temperatureDesc": "Normal",
-                    "temperature": 22,
-                    "gradeBattery": 94,
-                },
-            }
+        "/v5/service/battery/get_battery_info": {
+            "batteryA": {
+                "bms_id": "MOCK-BMS-A1",
+                "battery_charging": 78,
+                "is_connected": True,
+                "battery_cycle": 42,
+                "temperature_desc": "Normal",
+                "battery_temperature": 21,
+                "bms_soh_rt": 96,
+            },
+            "batteryB": {
+                "bms_id": "MOCK-BMS-B1",
+                "battery_charging": 64,
+                "is_connected": True,
+                "battery_cycle": 39,
+                "temperature_desc": "Normal",
+                "battery_temperature": 22,
+                "bms_soh_rt": 94,
+            },
         },
         "/v5/scooter/motor_data/index_info": {
             "nowSpeed": 0,
@@ -58,7 +56,7 @@ VEHICLES = {
             "lastTrack": {"distance": 4200, "ridingTime": 900},
             "postion": {"lng": 13.6167, "lat": 47.6422},
         },
-        "/motoinfo/overallTally": {"totalMileage": 1234.5, "bindDaysCount": 365},
+        "/v5/motor/overallTally": {"totalMileage": 1234.5, "bindDaysCount": 365},
         "/v5/track/list/v2": [
             {
                 "startTime": 1788253200000,
@@ -72,16 +70,14 @@ VEHICLES = {
     },
     "LOCAL-NIU-002": {
         "scooter_name": "Mock NIU Two",
-        "/v3/motor_data/battery_info": {
-            "batteries": {
-                "compartmentA": {
-                    "batteryCharging": 54,
-                    "isConnected": True,
-                    "chargedTimes": 17,
-                    "temperatureDesc": "Warm",
-                    "temperature": 24,
-                    "gradeBattery": 88,
-                }
+        "/v5/service/battery/get_battery_info": {
+            "batteryA": {
+                "battery_charging": 54,
+                "is_connected": True,
+                "battery_cycle": 17,
+                "temperature_desc": "Warm",
+                "battery_temperature": 24,
+                "bms_soh_rt": "",
             }
         },
         "/v5/scooter/motor_data/index_info": {
@@ -95,7 +91,7 @@ VEHICLES = {
             "lastTrack": {"distance": 8100, "ridingTime": 1200},
             "postion": {"lng": 16.3738, "lat": 48.2082},
         },
-        "/motoinfo/overallTally": {"totalMileage": 543.2, "bindDaysCount": 120},
+        "/v5/motor/overallTally": {"totalMileage": 543.2, "bindDaysCount": 120},
         "/v5/track/list/v2": [
             {
                 "startTime": 1788339600000,
@@ -184,13 +180,17 @@ def self_test() -> None:
     assert TRACK_IMAGE.startswith(b"\x89PNG\r\n\x1a\n")
     vehicles = response_for("/v5/scooter/list")["data"]["items"]
     assert [vehicle["sn_id"] for vehicle in vehicles] == list(VEHICLES)
-    first = response_for("/v3/motor_data/battery_info", "LOCAL-NIU-001")
-    second = response_for("/v3/motor_data/battery_info", "LOCAL-NIU-002")
-    assert first["data"]["batteries"]["compartmentA"]["batteryCharging"] == 78
-    assert first["data"]["batteries"]["compartmentB"]["batteryCharging"] == 64
-    assert second["data"]["batteries"]["compartmentA"]["batteryCharging"] == 54
-    assert "compartmentB" not in second["data"]["batteries"]
-    assert response_for("/v3/motor_data/battery_info", "UNKNOWN") is None
+    battery_path = "/v5/service/battery/get_battery_info"
+    first = response_for(battery_path, "LOCAL-NIU-001")
+    second = response_for(battery_path, "LOCAL-NIU-002")
+    assert first["data"]["batteryA"]["battery_charging"] == 78
+    assert first["data"]["batteryB"]["battery_charging"] == 64
+    assert second["data"]["batteryA"]["battery_charging"] == 54
+    assert second["data"]["batteryA"]["bms_soh_rt"] == ""
+    assert "batteryB" not in second["data"]
+    assert response_for(battery_path, "UNKNOWN") is None
+    totals = response_for("/v5/motor/overallTally", "LOCAL-NIU-002")
+    assert totals["data"]["totalMileage"] == 543.2
     assert request_serial_number("/?sn=LOCAL-NIU-001", b"", "") == "LOCAL-NIU-001"
     assert request_serial_number("/", b"sn=LOCAL-NIU-002", "") == "LOCAL-NIU-002"
     assert (

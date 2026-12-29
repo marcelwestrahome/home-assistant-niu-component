@@ -339,6 +339,127 @@ class NiuApiTest(unittest.TestCase):
         self.assertIsNone(self.api.getDataOverall("totalMileage"))
         self.assertIsNone(self.api.getDataTrack("track_thumb"))
 
+    def test_empty_battery_grade_is_unknown_not_a_string(self) -> None:
+        """The empty grade reported by NIU must not break numeric HA sensors."""
+        self.api.dataBat = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {"gradeBattery": ""},
+                    "compartmentB": {"gradeBattery": ""},
+                }
+            }
+        }
+        for getter in (self.api.getDataBatA, self.api.getDataBatB):
+            self.assertIsNone(getter("gradeBattery"))
+
+    def test_v5_single_battery_preserves_legacy_fields(self) -> None:
+        self.set_authenticated()
+        api_module.requests.get.return_value = FakeResponse(
+            200,
+            {
+                "status": 0,
+                "data": {
+                    "batteryA": {
+                        "bms_id": "BMS-A",
+                        "battery_charging": 49,
+                        "is_connected": True,
+                        "battery_cycle": 42,
+                        "battery_temperature": 4,
+                        "temperature_desc": "normal",
+                        "bms_soh_rt": "",
+                    }
+                },
+            },
+        )
+        with patch.object(api_module, "monotonic", return_value=0):
+            self.api.updateBat()
+
+        expected = {
+            "bmsId": "BMS-A",
+            "batteryCharging": 49,
+            "isConnected": True,
+            "chargedTimes": 42,
+            "temperature": 4,
+            "temperatureDesc": "normal",
+            "gradeBattery": None,
+        }
+        for field, value in expected.items():
+            with self.subTest(field=field):
+                self.assertEqual(self.api.getDataBatA(field), value)
+        self.assertFalse(self.api.hasSecondBattery())
+        self.assertIsNone(self.api.getDataBatB("batteryCharging"))
+        request = api_module.requests.get
+        self.assertTrue(
+            request.call_args.args[0].endswith("/v5/service/battery/get_battery_info")
+        )
+        self.assertEqual(
+            request.call_args.kwargs["params"],
+            {"sn": "TEST-SN", "mileageType": "KM", "newFlag": "1"},
+        )
+        request.assert_called_once()
+
+    def test_v5_dual_battery_preserves_zero_false_and_numeric_grade(self) -> None:
+        self.set_authenticated()
+        api_module.requests.get.return_value = FakeResponse(
+            200,
+            {
+                "status": 0,
+                "data": {
+                    "batteryA": {"battery_charging": 70, "bms_soh_rt": "98.1"},
+                    "batteryB": {
+                        "battery_charging": 0,
+                        "battery_temperature": 0,
+                        "battery_cycle": 0,
+                        "is_connected": False,
+                        "bms_soh_rt": 95,
+                    },
+                },
+            },
+        )
+        with patch.object(api_module, "monotonic", return_value=0):
+            self.api.updateBat()
+        self.assertTrue(self.api.hasSecondBattery())
+        self.assertEqual(self.api.getDataBatA("batteryCharging"), 70)
+        self.assertEqual(self.api.getDataBatA("gradeBattery"), "98.1")
+        self.assertEqual(self.api.getDataBatB("batteryCharging"), 0)
+        self.assertEqual(self.api.getDataBatB("temperature"), 0)
+        self.assertEqual(self.api.getDataBatB("chargedTimes"), 0)
+        self.assertIs(self.api.getDataBatB("isConnected"), False)
+        self.assertEqual(self.api.getDataBatB("gradeBattery"), 95)
+
+    def test_v5_invalid_battery_reply_preserves_cached_data(self) -> None:
+        self.set_authenticated()
+        previous = {
+            "data": {"batteries": {"compartmentA": {"batteryCharging": 49}}}
+        }
+        self.api.dataBat = previous
+        api_module.requests.get.return_value = FakeResponse(
+            200, {"status": 0, "data": None}
+        )
+        with (
+            patch.object(api_module, "monotonic", return_value=0),
+            self.assertRaises(api_module.NiuResponseError),
+        ):
+            self.api.updateBat()
+        self.assertIs(self.api.dataBat, previous)
+
+    def test_v5_overall_tally_uses_json_and_preserves_totals(self) -> None:
+        self.set_authenticated()
+        api_module.requests.post.return_value = FakeResponse(
+            200, {"status": 0, "data": {"totalMileage": 987.6, "bindDaysCount": 137}}
+        )
+        with patch.object(api_module, "monotonic", return_value=0):
+            self.api.updateMotoInfo()
+        request = api_module.requests.post
+        self.assertTrue(request.call_args.args[0].endswith("/v5/motor/overallTally"))
+        self.assertEqual(request.call_args.kwargs["json"], {"sn": "TEST-SN"})
+        self.assertIn(
+            "clientIdentifier=Overseas", request.call_args.kwargs["headers"]["user-agent"]
+        )
+        self.assertEqual(self.api.getDataOverall("totalMileage"), 987.6)
+        self.assertEqual(self.api.getDataOverall("bindDaysCount"), 137)
+        request.assert_called_once()
+
     def test_initialize_rejects_invalid_vehicle_index(self) -> None:
         """Invalid indexes must not silently select another NIU vehicle."""
         api_module.requests.post.return_value = token_response("access")

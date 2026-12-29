@@ -1,10 +1,10 @@
 ACCOUNT_BASE_URL = "https://account-fk.niu.com"
 LOGIN_URI = "/v3/api/oauth2/token"
 API_BASE_URL = "https://app-api-fk.niu.com"
-MOTOR_BATTERY_API_URI = "/v3/motor_data/battery_info"
+MOTOR_BATTERY_API_URI = "/v5/service/battery/get_battery_info"
 MOTOR_INDEX_API_URI = "/v5/scooter/motor_data/index_info"
 MOTOINFO_LIST_API_URI = "/v5/scooter/list"
-MOTOINFO_ALL_API_URI = "/motoinfo/overallTally"
+MOTOINFO_ALL_API_URI = "/v5/motor/overallTally"
 TRACK_LIST_API_URI = "/v5/track/list/v2"
 # FIRMWARE_BAS_URL = '/motorota/getfirmwareversion'
 

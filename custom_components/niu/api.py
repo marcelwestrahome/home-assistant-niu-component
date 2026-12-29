@@ -25,6 +25,16 @@ REQUEST_TIMEOUT = (10, 30)
 TOKEN_REFRESH_MARGIN = 5 * 60
 TOKEN_REFRESH_FALLBACK = 22 * 60 * 60
 
+BATTERY_FIELDS = {
+    "bmsId": "bms_id",
+    "batteryCharging": "battery_charging",
+    "isConnected": "is_connected",
+    "chargedTimes": "battery_cycle",
+    "temperature": "battery_temperature",
+    "temperatureDesc": "temperature_desc",
+    "gradeBattery": "bms_soh_rt",
+}
+
 
 class NiuApiError(Exception):
     """Base exception for NIU API failures."""
@@ -410,9 +420,8 @@ class NiuApi:
         self,
         path,
     ):
-        headers = {"Accept-Language": self.language}
         return self._authenticated_request(
-            "POST", path, headers=headers, data={"sn": self.sn}
+            "POST", path, headers=self._locale_headers(), json={"sn": self.sn}
         )
 
     def post_info_track(self, path):
@@ -450,11 +459,15 @@ class NiuApi:
                 return item
         return None
 
-    def getDataBatA(self, id_field):
+    def _get_battery_data(self, compartment, id_field):
         try:
-            return self.dataBat["data"]["batteries"]["compartmentA"][id_field]
+            value = self.dataBat["data"]["batteries"][compartment][id_field]
         except (KeyError, TypeError):
             return None
+        return None if value == "" else value
+
+    def getDataBatA(self, id_field):
+        return self._get_battery_data("compartmentA", id_field)
 
     def hasSecondBattery(self):
         try:
@@ -463,10 +476,7 @@ class NiuApi:
             return False
 
     def getDataBatB(self, id_field):
-        try:
-            return self.dataBat["data"]["batteries"]["compartmentB"][id_field]
-        except (KeyError, TypeError):
-            return None
+        return self._get_battery_data("compartmentB", id_field)
 
     def getDataMoto(self, id_field):
         try:
@@ -519,9 +529,28 @@ class NiuApi:
         return value
 
     def updateBat(self):
-        result = self.get_info(MOTOR_BATTERY_API_URI)
-        if result is not None:
-            self.dataBat = result
+        result = self._authenticated_request(
+            "GET",
+            MOTOR_BATTERY_API_URI,
+            headers=self._locale_headers(),
+            params={"sn": self.sn, "mileageType": "KM", "newFlag": "1"},
+        )
+        data = result.get("data")
+        compartments = {}
+        if isinstance(data, dict):
+            for source, target in (
+                ("batteryA", "compartmentA"),
+                ("batteryB", "compartmentB"),
+            ):
+                battery = data.get(source)
+                if isinstance(battery, dict):
+                    compartments[target] = {
+                        field: battery.get(key) for field, key in BATTERY_FIELDS.items()
+                    }
+        if not compartments:
+            raise NiuResponseError("NIU battery reply has an unexpected format")
+        # Keep the existing entity data layout despite the API change.
+        self.dataBat = {"data": {"batteries": compartments}}
 
     def updateMoto(self):
         result = self.get_info(MOTOR_INDEX_API_URI)
