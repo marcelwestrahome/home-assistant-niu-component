@@ -339,6 +339,127 @@ class NiuApiTest(unittest.TestCase):
         self.assertIsNone(self.api.getDataOverall("totalMileage"))
         self.assertIsNone(self.api.getDataTrack("track_thumb"))
 
+    def test_empty_battery_grade_is_unknown_not_a_string(self) -> None:
+        """The empty grade reported by NIU must not break numeric HA sensors."""
+        self.api.dataBat = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {"gradeBattery": ""},
+                    "compartmentB": {"gradeBattery": ""},
+                }
+            }
+        }
+        for getter in (self.api.getDataBatA, self.api.getDataBatB):
+            self.assertIsNone(getter("gradeBattery"))
+
+    def test_v5_single_battery_preserves_legacy_fields(self) -> None:
+        self.set_authenticated()
+        api_module.requests.get.return_value = FakeResponse(
+            200,
+            {
+                "status": 0,
+                "data": {
+                    "batteryA": {
+                        "bms_id": "BMS-A",
+                        "battery_charging": 49,
+                        "is_connected": True,
+                        "battery_cycle": 42,
+                        "battery_temperature": 4,
+                        "temperature_desc": "normal",
+                        "bms_soh_rt": "",
+                    }
+                },
+            },
+        )
+        with patch.object(api_module, "monotonic", return_value=0):
+            self.api.updateBat()
+
+        expected = {
+            "bmsId": "BMS-A",
+            "batteryCharging": 49,
+            "isConnected": True,
+            "chargedTimes": 42,
+            "temperature": 4,
+            "temperatureDesc": "normal",
+            "gradeBattery": None,
+        }
+        for field, value in expected.items():
+            with self.subTest(field=field):
+                self.assertEqual(self.api.getDataBatA(field), value)
+        self.assertFalse(self.api.hasSecondBattery())
+        self.assertIsNone(self.api.getDataBatB("batteryCharging"))
+        request = api_module.requests.get
+        self.assertTrue(
+            request.call_args.args[0].endswith("/v5/service/battery/get_battery_info")
+        )
+        self.assertEqual(
+            request.call_args.kwargs["params"],
+            {"sn": "TEST-SN", "mileageType": "KM", "newFlag": "1"},
+        )
+        request.assert_called_once()
+
+    def test_v5_dual_battery_preserves_zero_false_and_numeric_grade(self) -> None:
+        self.set_authenticated()
+        api_module.requests.get.return_value = FakeResponse(
+            200,
+            {
+                "status": 0,
+                "data": {
+                    "batteryA": {"battery_charging": 70, "bms_soh_rt": "98.1"},
+                    "batteryB": {
+                        "battery_charging": 0,
+                        "battery_temperature": 0,
+                        "battery_cycle": 0,
+                        "is_connected": False,
+                        "bms_soh_rt": 95,
+                    },
+                },
+            },
+        )
+        with patch.object(api_module, "monotonic", return_value=0):
+            self.api.updateBat()
+        self.assertTrue(self.api.hasSecondBattery())
+        self.assertEqual(self.api.getDataBatA("batteryCharging"), 70)
+        self.assertEqual(self.api.getDataBatA("gradeBattery"), "98.1")
+        self.assertEqual(self.api.getDataBatB("batteryCharging"), 0)
+        self.assertEqual(self.api.getDataBatB("temperature"), 0)
+        self.assertEqual(self.api.getDataBatB("chargedTimes"), 0)
+        self.assertIs(self.api.getDataBatB("isConnected"), False)
+        self.assertEqual(self.api.getDataBatB("gradeBattery"), 95)
+
+    def test_v5_invalid_battery_reply_preserves_cached_data(self) -> None:
+        self.set_authenticated()
+        previous = {
+            "data": {"batteries": {"compartmentA": {"batteryCharging": 49}}}
+        }
+        self.api.dataBat = previous
+        api_module.requests.get.return_value = FakeResponse(
+            200, {"status": 0, "data": None}
+        )
+        with (
+            patch.object(api_module, "monotonic", return_value=0),
+            self.assertRaises(api_module.NiuResponseError),
+        ):
+            self.api.updateBat()
+        self.assertIs(self.api.dataBat, previous)
+
+    def test_v5_overall_tally_uses_json_and_preserves_totals(self) -> None:
+        self.set_authenticated()
+        api_module.requests.post.return_value = FakeResponse(
+            200, {"status": 0, "data": {"totalMileage": 987.6, "bindDaysCount": 137}}
+        )
+        with patch.object(api_module, "monotonic", return_value=0):
+            self.api.updateMotoInfo()
+        request = api_module.requests.post
+        self.assertTrue(request.call_args.args[0].endswith("/v5/motor/overallTally"))
+        self.assertEqual(request.call_args.kwargs["json"], {"sn": "TEST-SN"})
+        self.assertIn(
+            "clientIdentifier=Overseas", request.call_args.kwargs["headers"]["user-agent"]
+        )
+        self.assertEqual(self.api.getDataOverall("totalMileage"), 987.6)
+        self.assertEqual(self.api.getDataOverall("bindDaysCount"), 137)
+        request.assert_called_once()
+
     def test_initialize_rejects_invalid_vehicle_index(self) -> None:
         """Invalid indexes must not silently select another NIU vehicle."""
         api_module.requests.post.return_value = token_response("access")
@@ -389,6 +510,95 @@ class NiuApiTest(unittest.TestCase):
         headers = api_module.requests.get.call_args.kwargs["headers"]
         self.assertEqual(headers["Accept-Language"], "zh-CN")
         self.assertIn("clientIdentifier=Domestic", headers["user-agent"])
+
+    def test_initialize_prefers_serial_number_over_changed_list_order(self) -> None:
+        """An existing entry must keep its vehicle when NIU reorders the list."""
+        api_module.requests.post.return_value = token_response("access")
+        api_module.requests.get.return_value = FakeResponse(
+            200,
+            {
+                "status": 0,
+                "data": {
+                    "items": [
+                        {"sn_id": "OTHER-SN", "scooter_name": "Other"},
+                        {"sn_id": "TEST-SN", "scooter_name": "Electric moped"},
+                    ]
+                },
+            },
+        )
+        self.api.scooter_id = 0
+        self.api.vehicle_sn = "TEST-SN"
+
+        self.api.initialize()
+
+        self.assertEqual(self.api.scooter_id, 1)
+        self.assertEqual(self.api.sn, "TEST-SN")
+        self.assertEqual(self.api.sensor_prefix, "Electric moped")
+
+    def test_get_vehicles_reports_empty_account(self) -> None:
+        """An account without vehicles should have a specific setup error."""
+        api_module.requests.post.return_value = token_response("access")
+        api_module.requests.get.return_value = FakeResponse(
+            200, {"status": 0, "data": {"items": []}}
+        )
+
+        with self.assertRaises(api_module.NiuNoVehiclesError):
+            self.api.get_vehicles()
+
+    def test_get_vehicles_and_select_vehicle_accept_unnamed_vehicle(self) -> None:
+        """One missing display name must not invalidate the account vehicle list."""
+        api_module.requests.post.return_value = token_response("access")
+        api_module.requests.get.return_value = FakeResponse(
+            200,
+            {
+                "status": 0,
+                "data": {
+                    "items": [
+                        {"sn_id": "NAMED-SN", "scooter_name": "Named"},
+                        {"sn_id": "UNNAMED-SN"},
+                    ]
+                },
+            },
+        )
+
+        vehicles = self.api.get_vehicles()
+        self.api.select_vehicle(vehicles, "UNNAMED-SN")
+
+        self.assertEqual(self.api.sn, "UNNAMED-SN")
+        self.assertEqual(self.api.sensor_prefix, "Unnamed vehicle")
+
+    def test_track_thumbnail_accepts_nested_items(self) -> None:
+        track = {"distance": 100, "ridingtime": 20, "track_thumb": "ride.png"}
+        self.api.dataTrackInfo = {"data": {"items": [track]}}
+        self.assertEqual(self.api.getDataTrack("track_thumb"), "ride.png")
+
+    def test_track_thumbnail_uses_latest_completed_track(self) -> None:
+        """An in-progress track must not replace the last useful route image."""
+        incomplete_track = {
+            "date": "20260917",
+            "startTime": 1_789_663_175_529,
+            "endTime": 1_789_663_175_529,
+            "distance": 0,
+            "ridingtime": 0,
+            "track_thumb": "https://example.test/incomplete-track.png",
+        }
+        completed_track = {
+            "date": "20260916",
+            "startTime": 1_789_562_220_000,
+            "endTime": 1_789_563_480_000,
+            "distance": 9300,
+            "ridingtime": 1260,
+            "track_thumb": "https://example.test/completed-track.png",
+        }
+        self.api.dataTrackInfo = {
+            "status": 0,
+            "data": [incomplete_track, completed_track],
+        }
+
+        self.assertEqual(
+            self.api.getDataTrack("track_thumb"),
+            "https://example.test/completed-track.png",
+        )
 
 
 if __name__ == "__main__":

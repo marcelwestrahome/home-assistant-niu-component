@@ -11,6 +11,7 @@ from urllib.parse import urlsplit, urlunsplit
 import httpx
 
 from homeassistant.components.camera import Camera
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.httpx_client import get_async_client
 
 from .const import DOMAIN
@@ -44,7 +45,9 @@ def _detect_image_content_type(content: bytes) -> str | None:
     return None
 
 
-def _thumbnail_url_candidates(url: str) -> list[str]:
+def _thumbnail_url_candidates(
+    url: str, *, prefer_overseas: bool = True
+) -> list[str]:
     """Return known NIU thumbnail URL variants without duplicates."""
     parsed = urlsplit(url)
     if not any(
@@ -63,9 +66,12 @@ def _thumbnail_url_candidates(url: str) -> list[str]:
         gateway_domestic_path = parsed.path.replace(
             "/track/overseas/thumb/", "/track/thumb/"
         )
+        gateway_overseas_path = gateway_domestic_path.replace(
+            "/track/thumb/", "/track/overseas/thumb/"
+        )
         variants = [
             urlunsplit(parsed._replace(path=gateway_domestic_path)),
-            url,
+            urlunsplit(parsed._replace(path=gateway_overseas_path)),
             urlunsplit(
                 parsed._replace(netloc="app-api-fk.niu.com", path=domestic_path)
             ),
@@ -87,7 +93,11 @@ def _thumbnail_url_candidates(url: str) -> list[str]:
             ),
             urlunsplit(parsed._replace(netloc="app-api.niu.com", path=domestic_path)),
         ]
-    return list(dict.fromkeys(variants))
+    preferred_path = "overseas" if prefer_overseas else "domestic"
+    return sorted(
+        dict.fromkeys(variants),
+        key=lambda candidate: _thumbnail_path_type(candidate) != preferred_path,
+    )
 
 
 def _thumbnail_path_type(url: str) -> str:
@@ -119,7 +129,21 @@ def _invalid_image_description(content: bytes) -> str:
 async def async_setup_entry(hass, entry, async_add_entities) -> None:
     """Set up the last-track camera from a config entry."""
     coordinator: NiuDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
+    _migrate_unique_id(hass, entry.entry_id, coordinator.data)
     async_add_entities([LastTrackCamera(hass, coordinator)])
+
+
+def _migrate_unique_id(hass, entry_id: str, api) -> None:
+    """Replace the name-based camera ID for this config entry."""
+    registry = er.async_get(hass)
+    unique_id = f"camera.niu_scooter_{api.sn}_last_track"
+    for entity in er.async_entries_for_config_entry(registry, entry_id):
+        if (
+            entity.domain == "camera"
+            and entity.platform == DOMAIN
+            and entity.unique_id != unique_id
+        ):
+            registry.async_update_entity(entity.entity_id, new_unique_id=unique_id)
 
 
 class LastTrackCamera(NiuCoordinatorEntity, Camera):
@@ -131,8 +155,7 @@ class LastTrackCamera(NiuCoordinatorEntity, Camera):
         self.hass = hass
         self._api = coordinator.data
         self._attr_name = f"{self._api.sensor_prefix} Last Track Camera"
-        # Preserve GenericCamera's previous identifier to avoid a duplicate entity.
-        self._attr_unique_id = self._attr_name
+        self._attr_unique_id = f"camera.niu_scooter_{self._api.sn}_last_track"
         self._attr_is_streaming = False
         self._last_url: str | None = None
         self._last_image: bytes | None = None
@@ -152,7 +175,10 @@ class LastTrackCamera(NiuCoordinatorEntity, Camera):
         if last_track_url == self._failed_url and monotonic() < self._failure_retry_at:
             return self._last_image
 
-        candidates = _thumbnail_url_candidates(last_track_url)
+        candidates = _thumbnail_url_candidates(
+            last_track_url,
+            prefer_overseas=not self._api.language.startswith("zh"),
+        )
         _LOGGER.debug(
             "Trying %d NIU last-track thumbnail candidate(s) "
             "(source host: %s, path type: %s)",
