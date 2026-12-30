@@ -600,6 +600,74 @@ class NiuApiTest(unittest.TestCase):
             "https://example.test/completed-track.png",
         )
 
+    def test_battery_getters_fall_back_to_data_moto_only_for_empty_fields(self) -> None:
+        """Fallback fills None/empty fields from dataMoto without overriding 0 or False."""
+        self.api.dataBat = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {
+                        "bmsId": "",
+                        "isConnected": False,
+                        "batteryCharging": 0,
+                        "gradeBattery": None,
+                        "chargedTimes": "",
+                        "temperature": 11,
+                    }
+                }
+            }
+        }
+        self.api.dataMoto = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {
+                        "bmsId": "BMS-123",
+                        "isConnected": True,
+                        "batteryCharging": 73,
+                        "gradeBattery": "99.7",
+                        "chargedTimes": "",
+                    }
+                }
+            }
+        }
+
+        self.assertEqual(self.api.getDataBatA("bmsId"), "BMS-123")
+        self.assertIs(self.api.getDataBatA("isConnected"), False)
+        self.assertEqual(self.api.getDataBatA("batteryCharging"), 0)
+        self.assertEqual(self.api.getDataBatA("gradeBattery"), "99.7")
+        self.assertIsNone(self.api.getDataBatA("chargedTimes"))
+        self.assertEqual(self.api.getDataBatA("temperature"), 11)
+
+    def test_battery_getters_prefer_populated_data_bat_over_data_moto(self) -> None:
+        """Populated dataBat values must remain authoritative over dataMoto."""
+        self.api.dataBat = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {
+                        "bmsId": "BMS-123",
+                        "isConnected": True,
+                        "batteryCharging": 92,
+                        "gradeBattery": "99.0",
+                    }
+                }
+            }
+        }
+        self.api.dataMoto = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {
+                        "bmsId": "BMS-123",
+                        "isConnected": False,
+                        "batteryCharging": 80,
+                        "gradeBattery": "95.0",
+                    }
+                }
+            }
+        }
+
+        self.assertEqual(self.api.getDataBatA("batteryCharging"), 92)
+        self.assertIs(self.api.getDataBatA("isConnected"), True)
+        self.assertEqual(self.api.getDataBatA("gradeBattery"), "99.0")
+
 
 if __name__ == "__main__":
     unittest.main()
