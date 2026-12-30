@@ -17,7 +17,7 @@
                     "password": "Password"
                 },
                 "data_description": {
-                    "username": "Email address or international phone number (e.g. +49 176 12345678, without a trunk 0) used to sign in to the NIU account being configured."
+                    "username": "Email address or international phone number with country code (e.g. +49 176 12345678 or 0049 176 12345678). Omit an optional trunk 0 (or write it as (0)), and keep significant leading zeros."
                 }
             },
             "vehicle": {
