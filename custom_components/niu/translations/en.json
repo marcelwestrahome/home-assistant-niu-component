@@ -5,7 +5,7 @@
         },
         "error": {
             "cannot_connect": "Unable to connect to NIU. Please try again later.",
-            "invalid_auth": "The email address or password is incorrect.",
+            "invalid_auth": "The email address, phone number, or password is incorrect.",
             "invalid_scooter": "The selected vehicle is no longer available in the NIU account.",
             "no_vehicles": "No vehicles were found in the NIU account.",
             "unknown": "NIU returned an unexpected response. Please try again later."
@@ -13,11 +13,11 @@
         "step": {
             "user": {
                 "data": {
-                    "username": "NIU account email",
+                    "username": "NIU account email or phone number",
                     "password": "Password"
                 },
                 "data_description": {
-                    "username": "Email address used to sign in to the NIU account being configured."
+                    "username": "Email address or international phone number with country code (e.g. +49 176 12345678 or 0049 176 12345678). Omit an optional trunk 0 (or write it as (0)), and keep significant leading zeros."
                 }
             },
             "vehicle": {
