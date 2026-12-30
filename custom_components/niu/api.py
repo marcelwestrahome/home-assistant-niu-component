@@ -1,6 +1,7 @@
 from datetime import datetime
 import hashlib
 import logging
+import re
 from threading import Lock
 from time import gmtime, monotonic, strftime
 from typing import Any
@@ -24,6 +25,48 @@ APP_ID = "niu_ktdrr960"
 REQUEST_TIMEOUT = (10, 30)
 TOKEN_REFRESH_MARGIN = 5 * 60
 TOKEN_REFRESH_FALLBACK = 22 * 60 * 60
+
+_ONE_DIGIT_CC = frozenset({"1", "7"})
+_TWO_DIGIT_CC = frozenset(
+    {
+        "20", "27", "30", "31", "32", "33", "34", "36", "39",
+        "40", "41", "43", "44", "45", "46", "47", "48", "49",
+        "51", "52", "53", "54", "55", "56", "57", "58",
+        "60", "61", "62", "63", "64", "65", "66",
+        "81", "82", "84", "86", "90", "91", "92", "93", "94", "95", "98",
+    }
+)
+
+
+def _split_phone_account(username: str) -> tuple[str, str | None]:
+    """Split an international phone number into (national_number, country_code).
+
+    Preserves significant leading zeros (e.g. Italy landlines, Cote d'Ivoire)
+    and only removes an explicit trunk prefix written as "(0)".
+    """
+    cleaned = username.strip()
+    if "@" in cleaned:
+        return cleaned, None
+    compact = re.sub(r"[\s\-]+", "", cleaned)
+    if compact.startswith("00"):
+        compact = "+" + compact[2:]
+    if not compact.startswith("+"):
+        return cleaned, None
+    raw = compact[1:]
+    digits_only = re.sub(r"[()]", "", raw)
+    if not digits_only.isdigit() or len(digits_only) < 6:
+        return cleaned, None
+    if digits_only[0] in _ONE_DIGIT_CC:
+        cc = digits_only[:1]
+    elif digits_only[:2] in _TWO_DIGIT_CC:
+        cc = digits_only[:2]
+    else:
+        cc = digits_only[:3]
+    # Remove the matched country code digits, then strip only an explicit "(0)" prefix.
+    rest = raw[len(cc) :] if raw.startswith(cc) else digits_only[len(cc) :]
+    rest = re.sub(r"^\(0\)", "", rest)
+    national = re.sub(r"[()]", "", rest)
+    return (national, cc) if national else (cleaned, None)
 
 BATTERY_FIELDS = {
     "bmsId": "bms_id",
@@ -218,13 +261,16 @@ class NiuApi:
 
     def _password_login(self):
         password_hash = hashlib.md5(self.password.encode("utf-8")).hexdigest()
+        account, country_code = _split_phone_account(self.username)
         data = {
-            "account": self.username,
+            "account": account,
             "password": password_hash,
             "grant_type": "password",
             "scope": "base",
             "app_id": APP_ID,
         }
+        if country_code:
+            data["countryCode"] = country_code
         self._store_token(self._request_token(data))
 
     def _request_token(self, data: dict[str, str]) -> dict[str, Any]:
