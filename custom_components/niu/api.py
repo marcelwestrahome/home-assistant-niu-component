@@ -459,12 +459,23 @@ class NiuApi:
                 return item
         return None
 
-    def _get_battery_data(self, compartment, id_field):
+    def _get_battery_data(self, compartment: str, id_field: str) -> Any:
         try:
             value = self.dataBat["data"]["batteries"][compartment][id_field]
         except (KeyError, TypeError):
+            value = None
+        if value == "":
+            value = None
+        if value is not None:
+            return value
+
+        # Some shared accounts/models return empty fields (e.g. bms_soh_rt: "")
+        # in v5 get_battery_info while motor_data/index_info still carries them.
+        try:
+            fallback = self.dataMoto["data"]["batteries"][compartment][id_field]
+        except (KeyError, TypeError):
             return None
-        return None if value == "" else value
+        return None if fallback == "" else fallback
 
     def getDataBatA(self, id_field):
         return self._get_battery_data("compartmentA", id_field)
